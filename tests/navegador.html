@@ -35,6 +35,10 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     ok('classe js no <html>', d.documentElement.classList.contains('js'));
     ok('hero visível sem esperar animação', !d.querySelector('.hero__texto').classList.contains('revela'));
     ok('novidades com 4 looks', d.querySelectorAll('#novidades .cartao').length === 4);
+    ok('slogan no título principal', d.querySelector('h1').textContent.trim() === 'Vista sua essência.');
+    ok('slogan no rodapé', d.querySelector('.rodape__slogan').textContent === 'Vista sua essência.');
+    ok('sem rótulos acima dos títulos', d.querySelectorAll('.sobrelinha').length === 0);
+    ok('botão Fechar com ícone SVG', !!d.querySelector('.gaveta [data-foco="fechar"] svg'));
     ok('fonte Bodoni pedida', !!d.querySelector('link[href*="Bodoni+Moda"]'));
 
     // produto
@@ -121,7 +125,7 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     // 404 com caminhos absolutos e catálogo
     d.defaultView.localStorage.setItem('divine_sacola', JSON.stringify([{ id: 'look-bege', tamanho: 'M', qtd: 1 }]));
     d = await abrir(B + '404.html');
-    ok('404: CSS carregado', d.defaultView.getComputedStyle(d.body).backgroundColor === 'rgb(251, 248, 243)');
+    ok('404: CSS carregado', d.defaultView.getComputedStyle(d.body).backgroundColor === 'rgb(251, 245, 242)');
     d.querySelector('[data-abrir-sacola]').click();
     await espera(800);
     ok('404: seleção mostra o nome do look', d.querySelector('.item__nome') && d.querySelector('.item__nome').textContent === 'Look bege de duas peças');

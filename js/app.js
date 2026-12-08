@@ -67,6 +67,16 @@
     return div;
   }
 
+  function iconeFechar() {
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'icone'); svg.setAttribute('viewBox', '0 0 16 16'); svg.setAttribute('aria-hidden', 'true');
+    var linha = document.createElementNS(NS, 'path');
+    linha.setAttribute('d', 'M3.5 3.5l9 9M12.5 3.5l-9 9');
+    svg.appendChild(linha);
+    return svg;
+  }
+
   function urlPost(p) { return 'https://www.instagram.com/p/' + encodeURIComponent(p.post) + '/'; }
 
   function urlProduto(p) { return BASE + 'produto.html?id=' + encodeURIComponent(p.id); }
@@ -93,7 +103,7 @@
   function cartao(p) {
     var midia = el('div', { class: 'cartao__midia' }, arte(p, 0, { decorativa: true }));
     if (p.novidade) midia.appendChild(el('span', { class: 'selo-novo', text: 'Novo' }));
-    return el('article', { class: 'cartao revela' },
+    return el('article', { class: 'cartao' },
       el('a', { href: urlProduto(p) },
         midia,
         el('div', { class: 'cartao__info' },
@@ -165,7 +175,7 @@
     gaveta = el('aside', { class: 'gaveta', id: 'sacola', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'sacola-titulo', tabindex: '-1' },
       el('div', { class: 'gaveta__topo' },
         el('h2', { id: 'sacola-titulo', text: 'Sua seleção' }),
-        el('button', { class: 'icone-botao', type: 'button', 'data-fechar-sacola': '', 'data-foco': 'fechar', 'aria-label': 'Fechar seleção', text: 'Fechar ✕' })),
+        el('button', { class: 'icone-botao', type: 'button', 'data-fechar-sacola': '', 'data-foco': 'fechar', 'aria-label': 'Fechar seleção' }, 'Fechar', iconeFechar())),
       lista, rodapeGaveta);
     document.body.appendChild(veu);
     document.body.appendChild(gaveta);
@@ -465,8 +475,8 @@
     alvo.replaceChildren(
       galeria,
       el('div', { class: 'produto__info' },
-        el('p', { class: 'sobrelinha', text: p.categoria + (p.marca ? ' · ' + p.marca : '') }),
         el('h1', { class: 'titulo-l', text: p.nome }),
+        el('p', { class: 'produto__meta', text: p.categoria + (p.marca ? ' · ' + p.marca : '') }),
         el('p', { class: 'produto__preco', text: 'Valor e tamanhos sob consulta' }),
         el('p', { class: 'produto__desc', text: p.descricao || '' }),
         form,
