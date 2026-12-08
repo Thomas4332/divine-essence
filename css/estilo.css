@@ -207,7 +207,7 @@ em, .italico { font-style: italic; }
   font-family: var(--serif); font-size: clamp(1.15rem, 2.4vw, 2rem); line-height: 1.2;
   transition: color .25s var(--ease);
 }
-.categorias__foto { display: block; aspect-ratio: 3 / 4; margin-bottom: .75rem; }
+.categorias__foto { display: block; aspect-ratio: 3 / 4; margin-bottom: .75rem; background: var(--marfim); }
 .categorias__foto img {
   display: block; width: 100%; height: 100%; object-fit: cover;
   transition: transform .3s var(--ease);
@@ -370,7 +370,7 @@ body.sacola-aberta { overflow: hidden; }
 .insta__mosaico a:hover img { transform: scale(1.06); }
 .rodape .marca { justify-content: flex-start; }
 .produto__contatos { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
-@media (max-width: 480px) { .produto__contatos { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .produto__contatos { grid-template-columns: 1fr; } }
 
 /* Destaques do título de seção e da categoria do look */
 .secao__cabeca .titulo-l { max-width: 16ch; }
