@@ -41,8 +41,12 @@ https://thomas4332.github.io/divine-essence/
 python3 -m http.server 8000   # abra http://localhost:8000
 ```
 
+A `404.html` usa caminhos `/divine-essence/…` (como no GitHub Pages). Para testá-la, sirva a pasta de cima: `cd .. && python3 -m http.server 8000` e abra `http://localhost:8000/divine-essence/404.html`.
+
 Confira, no mínimo: início, `colecao.html` com filtro, `produto.html?id=look-bege`, um id inexistente (mensagem de "não encontrada"), a seleção (adicionar, alterar quantidade, remover), o console sem erros de CSP/JS e a largura de celular.
 Sintaxe do JS sem Node: `osascript -l JavaScript -e "ObjC.import('Foundation'); new Function(\$.NSString.stringWithContentsOfFileEncodingError('$PWD/js/app.js',4,null).js); 'ok'"`.
+
+Testes de navegador automáticos: `tests/navegador.html` (instruções no topo do arquivo). Rode antes de pedir merge e acrescente um teste para cada defeito corrigido.
 
 Ao entregar, diga o que mudou, o que foi testado e o que ficou sem teste.
 

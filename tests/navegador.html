@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="robots" content="noindex"><title>Testes Divine</title>
+<!--
+  Testes de navegador do site. Como rodar (sem dependências):
+    R=$(mktemp -d); ln -s "$PWD" "$R/divine-essence"
+    mkdir "$R/divine-falha"; for f in index.html produto.html colecao.html 404.html css js img; do ln -s "$PWD/$f" "$R/divine-falha/$f"; done
+    (cd "$R" && python3 -m http.server 8770 --bind 127.0.0.1) &
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --virtual-time-budget=60000 \
+      --dump-dom http://127.0.0.1:8770/divine-essence/tests/navegador.html | grep -E "PASSOU|FALHOU|passaram"
+  "divine-falha" é uma cópia sem data/ para simular o catálogo indisponível.
+--></head>
+<body>
+<pre id="saida">rodando…</pre>
+<iframe id="f" width="1200" height="900"></iframe>
+<script>
+const R = [];
+const ok = (nome, cond, extra) => R.push((cond ? 'PASSOU ' : 'FALHOU ') + nome + (extra !== undefined ? '  → ' + extra : ''));
+const f = document.getElementById('f');
+const espera = ms => new Promise(r => setTimeout(r, ms));
+async function abrir(url, antes) {
+  await new Promise(res => { f.onload = res; f.src = url; });
+  if (antes) antes(f.contentWindow);
+  for (let i = 0; i < 50; i++) { await espera(100); const d = f.contentDocument; if (d && !d.querySelector('.carregando')) break; }
+  await espera(300);
+  return f.contentDocument;
+}
+const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent('keydown', { key, shiftKey: !!shift, bubbles: true }));
+
+(async () => {
+  try {
+    const B = '/divine-essence/';
+    // limpa a seleção
+    let d = await abrir(B + 'index.html');
+    d.defaultView.localStorage.removeItem('divine_sacola');
+    ok('classe js no <html>', d.documentElement.classList.contains('js'));
+    ok('hero visível sem esperar animação', !d.querySelector('.hero__texto').classList.contains('revela'));
+    ok('novidades com 4 looks', d.querySelectorAll('#novidades .cartao').length === 4);
+    ok('fonte Bodoni pedida', !!d.querySelector('link[href*="Bodoni+Moda"]'));
+
+    // produto
+    d = await abrir(B + 'produto.html?id=look-bege');
+    const w = d.defaultView;
+    ok('canonical do look', d.querySelector('link[rel=canonical]').href.endsWith('produto.html?id=look-bege'), d.querySelector('link[rel=canonical]').href);
+    ok('og:image do look', d.querySelector('meta[property="og:image"]').content.includes('Df7aPPluBQ9'));
+    d.querySelector('.produto__comprar button[type=submit]').click();
+    ok('erro sem tamanho', d.querySelector('.mensagem-erro').textContent.includes('Escolha um tamanho'));
+    d.querySelector('label[for=tam-2]').click();
+    d.querySelector('.produto__comprar button[type=submit]').click();
+    await espera(100);
+    ok('seleção abre ao adicionar', d.body.classList.contains('sacola-aberta'));
+    ok('contador = 1', d.querySelector('[data-contador]').textContent === '1');
+    ok('miniatura na seleção', !!d.querySelector('.item img[src*="img/mini/"]'));
+    ok('foco vai para a seleção ao abrir', d.activeElement === d.querySelector('.gaveta'));
+    ok('fundo inerte com seleção aberta', d.querySelector('main').inert === true);
+    ok('rodapé visível com itens', w.getComputedStyle(d.querySelector('.gaveta__rodape')).display !== 'none');
+    d.querySelector('[data-foco="mais-0"]').click();
+    ok('quantidade 2', d.querySelector('[data-contador]').textContent === '2');
+    ok('foco volta ao botão +', d.activeElement && d.activeElement.getAttribute('data-foco') === 'mais-0', d.activeElement && d.activeElement.outerHTML.slice(0, 60));
+    d.querySelector('[data-foco="menos-0"]').click();
+    d.querySelector('[data-foco="menos-0"]').click();
+    ok('item removido', d.querySelectorAll('.item').length === 0);
+    ok('foco no link da seleção vazia', d.activeElement && d.activeElement.getAttribute('data-foco') === 'vazia');
+    d.querySelector('[data-foco="fechar"]').focus();
+    tecla(d, 'Tab', true);
+    ok('Shift+Tab na seleção vazia vai ao último controle visível', d.activeElement && d.activeElement.getAttribute('data-foco') === 'vazia', d.activeElement && d.activeElement.outerHTML.slice(0, 70));
+    ok('rodapé oculto com seleção vazia', w.getComputedStyle(d.querySelector('.gaveta__rodape')).display === 'none');
+    tecla(d, 'Escape');
+    ok('Esc fecha a seleção', !d.body.classList.contains('sacola-aberta'));
+    ok('fundo volta a ser interativo', d.querySelector('main').inert === false);
+
+    // resumo da mensagem
+    d.querySelector('label[for=tam-1]').click();
+    d.querySelector('.produto__comprar button[type=submit]').click();
+    await espera(100);
+    let aberto = null;
+    w.open = (u) => { aberto = u; return null; };
+    d.getElementById('finalizar-whatsapp').click();
+    ok('WhatsApp com a lista', aberto && decodeURIComponent(aberto).includes('Look bege de duas peças — tamanho P'), aberto && decodeURIComponent(aberto).slice(0, 120));
+    aberto = null;
+    d.getElementById('finalizar').click();
+    ok('Direct aberto no mesmo clique (síncrono)', aberto === 'https://ig.me/m/divineessence.moda', aberto);
+    tecla(d, 'Escape');
+
+    // localStorage recusado
+    d = await abrir(B + 'produto.html?id=vestido-escuro', win => {
+      win.localStorage.removeItem('divine_sacola');
+      win.Storage.prototype.setItem = function () { throw new Error('quota'); };
+    });
+    d.querySelector('label[for=tam-0]').click();
+    d.querySelector('.produto__comprar button[type=submit]').click();
+    await espera(100);
+    ok('sem localStorage: item fica na seleção', d.querySelectorAll('.item').length === 1 && d.querySelector('[data-contador]').textContent === '1');
+    ok('sem localStorage: aviso ao usuário', d.querySelector('.gaveta .status').textContent.includes('não permite salvar'));
+
+    // catálogo indisponível (cópia do site sem data/): a consulta continua possível
+    d = await abrir('/divine-falha/index.html', win => win.localStorage.setItem('divine_sacola', JSON.stringify([{ id: 'look-bege', tamanho: 'G', qtd: 1 }])));
+    d = await abrir('/divine-falha/index.html');
+    ok('catálogo indisponível: mensagem de erro na página', d.body.textContent.includes('Não foi possível carregar'));
+    d.querySelector('[data-abrir-sacola]').click();
+    await espera(200);
+    let abriu = null; d.defaultView.open = u => { abriu = u; return null; };
+    d.getElementById('finalizar-whatsapp').click();
+    ok('catálogo indisponível: WhatsApp ainda abre com o pedido', abriu && decodeURIComponent(abriu).includes('look-bege') && decodeURIComponent(abriu).includes('tamanho G'), abriu && decodeURIComponent(abriu).slice(0, 110));
+    tecla(d, 'Escape');
+    d.defaultView.localStorage.removeItem('divine_sacola');
+
+    // look inexistente
+    d = await abrir(B + 'produto.html?id=nao-existe');
+    ok('look inexistente: mensagem', d.body.textContent.includes('Não encontramos esta peça'));
+    ok('look inexistente: noindex', !!d.querySelector('meta[name=robots][content=noindex]'));
+
+    // coleção: foco no filtro
+    d = await abrir(B + 'colecao.html');
+    const chip = [...d.querySelectorAll('.chip')].find(b => b.textContent === 'Conjuntos');
+    chip.focus(); chip.click();
+    ok('filtro: 2 looks em Conjuntos', d.querySelectorAll('#colecao .cartao').length === 2);
+    ok('filtro: foco continua no botão', d.activeElement === chip);
+    ok('filtro: aria-pressed', chip.getAttribute('aria-pressed') === 'true');
+    ok('filtro: URL atualizada', d.defaultView.location.search.includes('categoria=Conjuntos'));
+
+    // 404 com caminhos absolutos e catálogo
+    d.defaultView.localStorage.setItem('divine_sacola', JSON.stringify([{ id: 'look-bege', tamanho: 'M', qtd: 1 }]));
+    d = await abrir(B + '404.html');
+    ok('404: CSS carregado', d.defaultView.getComputedStyle(d.body).backgroundColor === 'rgb(251, 248, 243)');
+    d.querySelector('[data-abrir-sacola]').click();
+    await espera(800);
+    ok('404: seleção mostra o nome do look', d.querySelector('.item__nome') && d.querySelector('.item__nome').textContent === 'Look bege de duas peças');
+    d.defaultView.localStorage.removeItem('divine_sacola');
+  } catch (e) { R.push('ERRO NO TESTE: ' + e.message + '\n' + e.stack); }
+  document.getElementById('saida').textContent = R.join('\n') + '\n\n' + R.filter(l => l.startsWith('PASSOU')).length + '/' + R.length + ' passaram';
+  document.title = 'FIM';
+})();
+</script>
+</body></html>

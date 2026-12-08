@@ -20,6 +20,7 @@
   var catalogo = null;           // promessa do catálogo, carregado em todas as páginas
   var armazenamentoOk = true;    // false quando o navegador recusa o localStorage
   var memoria = [];              // seleção em memória quando não há armazenamento
+  var catalogoFalhou = false;
 
   /* ---------- utilitários ---------- */
   function $(sel, raiz) { return (raiz || document).querySelector(sel); }
@@ -182,7 +183,8 @@
   }
 
   function prenderFoco(e) {
-    var focaveis = $$('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])', gaveta);
+    var focaveis = $$('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])', gaveta)
+      .filter(function (n) { return !n.closest('[hidden]'); });
     if (!focaveis.length) return;
     var primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1];
     if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }
@@ -204,7 +206,10 @@
     fundoInerte(true);
     gaveta.focus();
     // Itens salvos antes do catálogo carregar ganham nome e foto assim que ele chega.
-    if (catalogo && !produtos.length) catalogo.then(function () { renderSacola(); }, function () {});
+    if (catalogo && !produtos.length) catalogo.then(function () {
+      var atual = document.activeElement && document.activeElement.getAttribute('data-foco');
+      renderSacola(atual || undefined);
+    }, function () {});
   }
   function fecharSacola() {
     document.body.classList.remove('sacola-aberta');
@@ -258,7 +263,7 @@
     var linhas = ['Olá, Divine Essence! Vi estes looks no site e gostaria de saber valores e disponibilidade:', ''];
     sacola.ler().forEach(function (item) {
       var p = porId[item.id];
-      if (!p) return;
+      if (!p) { linhas.push('• ' + item.qtd + 'x look "' + item.id + '" — tamanho ' + item.tamanho); return; }
       linhas.push('• ' + item.qtd + 'x ' + p.nome + ' — tamanho ' + item.tamanho + (p.post ? ' — ' + urlPost(p) : ''));
     });
     linhas.push('', 'Obrigada!');
@@ -267,7 +272,7 @@
 
   function podeFinalizar() {
     if (!sacola.ler().length) return false;
-    if (!produtos.length) { statusGaveta.textContent = 'Carregando os looks… tente de novo em instantes.'; return false; }
+    if (!produtos.length && !catalogoFalhou) { statusGaveta.textContent = 'Carregando os looks… tente de novo em instantes.'; return false; }
     return true;
   }
 
@@ -484,6 +489,7 @@
       paginaColecao();
       paginaProduto();
     }).catch(function () {
+      catalogoFalhou = true;
       ['#novidades', '#colecao', '#produto'].forEach(function (s) {
         var n = $(s);
         if (n) mensagemErro(n, 'Não foi possível carregar as peças agora. Tente atualizar a página.');
