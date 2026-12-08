@@ -1,6 +1,6 @@
 # Regras do projeto — Divine Essence
 
-Lidas por Claude Code (via `CLAUDE.md`), Codex e Hermes. Responda e escreva em português do Brasil.
+Lidas por Claude Code (via `CLAUDE.md`) e Codex. Responda e escreva em português do Brasil.
 
 ## O projeto
 
@@ -29,7 +29,7 @@ https://thomas4332.github.io/divine-essence/
 ## Como trabalhar
 
 - Nunca trabalhe direto no `main`. Cada agente usa um branch próprio:
-  - Claude: `claude/<tarefa>` · Codex: `codex/<tarefa>` · Hermes: `hermes/<tarefa>`
+  - Claude: `claude/<tarefa>` · Codex: `codex/<tarefa>`
 - **Só o Thomás aprova merge e push para o `main`** (o push publica o site). Agentes não fazem push, deploy, nem alteram configurações do GitHub.
 - Mudanças pequenas, um assunto por branch, mensagem de commit em português dizendo o porquê.
 - Não rode comandos destrutivos (`rm -rf`, `git reset --hard`, `git push --force`) nem modos sem aprovação (`--yolo`, `--dangerously-bypass-*`).
@@ -46,7 +46,7 @@ A `404.html` usa caminhos `/divine-essence/…` (como no GitHub Pages). Para tes
 Confira, no mínimo: início, `colecao.html` com filtro, `produto.html?id=look-bege`, um id inexistente (mensagem de "não encontrada"), a seleção (adicionar, alterar quantidade, remover), o console sem erros de CSP/JS e a largura de celular.
 Sintaxe do JS sem Node: `osascript -l JavaScript -e "ObjC.import('Foundation'); new Function(\$.NSString.stringWithContentsOfFileEncodingError('$PWD/js/app.js',4,null).js); 'ok'"`.
 
-Testes de navegador automáticos: `tests/navegador.html` (instruções no topo do arquivo). Rode antes de pedir merge e acrescente um teste para cada defeito corrigido.
+O Codex roda os testes automáticos de `tests/navegador.html` antes de pedir merge, seguindo as instruções no topo do arquivo. Se o sandbox impedir a execução, o Claude Code roda os testes. Acrescente um teste para cada defeito corrigido.
 
 Ao entregar, diga o que mudou, o que foi testado e o que ficou sem teste.
 

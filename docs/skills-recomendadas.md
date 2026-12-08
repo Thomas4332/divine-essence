@@ -1,6 +1,6 @@
 # Skills recomendadas para o site
 
-Pesquisa feita no GitHub em 08/12/2026. **Nada foi instalado.** Instale só as que o Thomás aprovar, e leia o `SKILL.md` antes.
+Pesquisa feita no GitHub em 08/12/2026. Instale só as que o Thomás aprovar, e leia o `SKILL.md` antes.
 
 Critérios: autor conhecido, mantido em 2026, licença clara, poucos ou nenhum script executável, e útil para um site estático sem build.
 
@@ -12,16 +12,16 @@ Critérios: autor conhecido, mantido em 2026, licença clara, poucos ou nenhum s
 | `design-taste-frontend` | Codex | Evitar visual genérico de "site feito por IA" |
 | `gstack-review`, `gstack-qa`, `gstack-careful` | Claude e Codex | Revisão de diff, QA local e proteção contra comandos destrutivos |
 | `seo-audit`, `website-design`, `frontend-design` | Claude (plugins) | Auditoria de SEO, revisão de página e design |
+| `seo` | Claude e Codex | SEO técnico, incluindo títulos, metadados e dados estruturados |
+| `accessibility` | Claude e Codex | Acessibilidade (WCAG), incluindo contraste, teclado e leitores de tela |
+| `performance` | Claude e Codex | Peso das páginas e das fotos, Core Web Vitals |
+| `security-best-practices` | Claude e Codex | Boas práticas de segurança web |
 
 ## Recomendadas para instalar
 
 | Prioridade | Skill | Repositório | Para quê | Risco |
 |---|---|---|---|---|
-| 1 | `seo` | [addyosmani/web-quality-skills](https://github.com/addyosmani/web-quality-skills) (MIT, ~3,2 mil ★) | SEO técnico: títulos, metadados, dados estruturados | Baixo: só instruções, sem scripts |
-| 1 | `accessibility` | idem | Acessibilidade (WCAG): contraste, teclado, leitores de tela | Baixo: sem scripts |
-| 2 | `performance` | idem | Peso das páginas e das fotos, Core Web Vitals | Baixo: sem scripts |
 | 2 | `web-design-guidelines` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) (~35 mil ★, sem arquivo de licença) | Checklist de interface e UX | Baixo: sem scripts; confirmar a licença antes |
-| 3 | `security-best-practices` | [openai/skills](https://github.com/openai/skills) (catálogo oficial do Codex) | Boas práticas de segurança web para o Codex | Baixo: sem scripts |
 
 ## Úteis depois, com cuidado
 
@@ -42,4 +42,3 @@ Critérios: autor conhecido, mantido em 2026, licença clara, poucos ou nenhum s
 Baixe só a pasta da skill, leia o `SKILL.md` e copie para:
 - Claude Code: `~/.claude/skills/<nome>/`
 - Codex: `~/.codex/skills/<nome>/`
-- Hermes: `hermes skills` (veja `hermes skills --help`)
