@@ -36,10 +36,13 @@ git switch -c codex/minha-tarefa
 /Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex exec -s workspace-write "<descreva a tarefa>"
 ```
 
-**Hermes — QA** (em um worktree isolado, sem `--yolo`):
+**Hermes — QA** (numa cópia isolada do repositório, sem `--yolo`; o `-w` do Hermes não funciona com `-z`):
 
 ```sh
-hermes -w -z "Siga AGENTS.md. Sirva o site com python3 -m http.server 8000 e confira as páginas listadas em 'Como testar'. Relate problemas de texto, links, SEO e acessibilidade. Não altere arquivos."
+git worktree add --detach ../divine-essence-qa HEAD
+cd ../divine-essence-qa
+hermes -z "Siga AGENTS.md. Sirva o site com python3 -m http.server 8011 e confira as páginas listadas em 'Como testar'. Relate problemas de texto, links, SEO e acessibilidade. Não altere arquivos."
+cd - && git worktree remove ../divine-essence-qa
 ```
 
 **Claude Code**: abra `claude` nesta pasta; ele lê `CLAUDE.md` → `AGENTS.md`.
