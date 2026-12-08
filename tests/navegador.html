@@ -36,8 +36,8 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     ok('hero visível sem esperar animação', !d.querySelector('.hero__texto').classList.contains('revela'));
     ok('novidades com 4 looks', d.querySelectorAll('#novidades .cartao').length === 4);
     ok('novidades misturam vitrine e marcas', [...d.querySelectorAll('#novidades .cartao__meta')].some(m => /Lança Perfume|My Favorite Things/.test(m.textContent)));
-    ok('slogan no título principal', d.querySelector('h1').textContent.trim() === 'Vista sua essência.');
-    ok('slogan no rodapé', d.querySelector('.rodape__slogan').textContent === 'Vista sua essência.');
+    ok('slogan no título principal', d.querySelector('h1').textContent.trim() === 'Divina por essência.');
+    ok('slogan no rodapé', d.querySelector('.rodape__slogan').textContent === 'Divina por essência.');
     ok('sem rótulos acima dos títulos', d.querySelectorAll('.sobrelinha').length === 0);
     ok('botão Fechar com ícone SVG', !!d.querySelector('.gaveta [data-foco="fechar"] svg'));
     ok('fonte Bodoni pedida', !!d.querySelector('link[href*="Bodoni+Moda"]'));
