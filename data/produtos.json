@@ -1,0 +1,82 @@
+[
+  {
+    "id": "vestido-aurora",
+    "nome": "Vestido Aurora",
+    "categoria": "Vestidos",
+    "descricao": "Vestido midi de caimento fluido, decote em V suave e cintura marcada por amarração. Feito para acompanhar o movimento do dia à noite.",
+    "tamanhos": ["PP", "P", "M", "G", "GG"],
+    "cor": "Rosa argila",
+    "tom": ["#E9C9B8", "#C98C76"],
+    "novidade": true
+  },
+  {
+    "id": "blusa-brisa",
+    "nome": "Blusa Brisa",
+    "categoria": "Blusas",
+    "descricao": "Blusa de toque acetinado com mangas amplas e punhos delicados. Leve, elegante e fácil de combinar.",
+    "tamanhos": ["P", "M", "G"],
+    "cor": "Marfim",
+    "tom": ["#F3ECE1", "#D9CBB6"],
+    "novidade": true
+  },
+  {
+    "id": "conjunto-areia",
+    "nome": "Conjunto Areia",
+    "categoria": "Conjuntos",
+    "descricao": "Conjunto de linho com camisa oversized e short de cintura alta. A peça-coringa para dias quentes.",
+    "tamanhos": ["P", "M", "G", "GG"],
+    "cor": "Areia",
+    "tom": ["#E7D8C2", "#BFA383"],
+    "novidade": true
+  },
+  {
+    "id": "saia-solsticio",
+    "nome": "Saia Solstício",
+    "categoria": "Saias",
+    "descricao": "Saia midi plissada com cós alto e brilho discreto. Movimento em cada passo.",
+    "tamanhos": ["PP", "P", "M", "G"],
+    "cor": "Dourado envelhecido",
+    "tom": ["#E8D6B0", "#B89466"],
+    "novidade": true
+  },
+  {
+    "id": "blazer-noite",
+    "nome": "Blazer Noite",
+    "categoria": "Alfaiataria",
+    "descricao": "Blazer de alfaiataria com ombros estruturados e corte acinturado. Presença sem esforço.",
+    "tamanhos": ["P", "M", "G", "GG"],
+    "cor": "Preto",
+    "tom": ["#4A433D", "#1E1A16"],
+    "novidade": false
+  },
+  {
+    "id": "pantalona-duna",
+    "nome": "Calça Pantalona Duna",
+    "categoria": "Alfaiataria",
+    "descricao": "Pantalona de cintura alta e pernas amplas que alongam a silhueta. Conforto com postura.",
+    "tamanhos": ["PP", "P", "M", "G", "GG"],
+    "cor": "Caramelo",
+    "tom": ["#D9B48F", "#9C6B45"],
+    "novidade": false
+  },
+  {
+    "id": "top-perola",
+    "nome": "Top Pérola",
+    "categoria": "Blusas",
+    "descricao": "Top de cetim com alças finas reguláveis e acabamento em viés. Delicado sozinho ou sob um blazer.",
+    "tamanhos": ["P", "M", "G"],
+    "cor": "Pérola",
+    "tom": ["#F6F0EA", "#DCCFC4"],
+    "novidade": false
+  },
+  {
+    "id": "vestido-lume",
+    "nome": "Vestido Lume",
+    "categoria": "Vestidos",
+    "descricao": "Vestido longo de alças com fenda lateral e tecido de leve transparência. Para as noites que pedem luz.",
+    "tamanhos": ["PP", "P", "M", "G"],
+    "cor": "Terracota",
+    "tom": ["#D79A7E", "#A65E46"],
+    "novidade": false
+  }
+]
