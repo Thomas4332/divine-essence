@@ -382,3 +382,5 @@ body.sacola-aberta { overflow: hidden; }
   .marcas__lista { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem 1rem; text-align: center; }
   .marcas__lista li::before { display: none; }
 }
+/* Foco dourado nas áreas escuras (ouro sobre ameixa 7:1; o rosa ficaria em 2,7:1). */
+.aviso :focus-visible, .rodape :focus-visible { outline-color: var(--ouro); }
