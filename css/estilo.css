@@ -347,3 +347,5 @@ body.sacola-aberta { overflow: hidden; }
 .insta__mosaico img { width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform .8s var(--ease); }
 .insta__mosaico a:hover img { transform: scale(1.06); }
 .rodape .marca { justify-content: flex-start; }
+.produto__contatos { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+@media (max-width: 480px) { .produto__contatos { grid-template-columns: 1fr; } }

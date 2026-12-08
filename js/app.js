@@ -140,8 +140,9 @@
     lista = el('ul', { class: 'gaveta__lista', 'aria-live': 'polite' });
     statusGaveta = el('p', { class: 'status', role: 'status' });
     rodapeGaveta = el('div', { class: 'gaveta__rodape' },
-      el('p', { text: 'Valores, tamanhos e disponibilidade são confirmados pela loja no Direct do Instagram. Ao continuar, a lista é copiada para você colar na conversa.' }),
+      el('p', { text: 'Valores, tamanhos e disponibilidade são confirmados pela loja. No Instagram, a lista é copiada para você colar no Direct; no WhatsApp, a mensagem já vai pronta.' }),
       el('button', { class: 'botao', type: 'button', id: 'finalizar', onclick: finalizarPedido, text: 'Consultar pelo Instagram' }),
+      CFG.whatsappUrl && CFG.whatsappUrl() ? el('button', { class: 'botao botao--claro', type: 'button', id: 'finalizar-whatsapp', onclick: finalizarWhatsApp, text: 'Consultar pelo WhatsApp' }) : null,
       statusGaveta);
     gaveta = el('aside', { class: 'gaveta', id: 'sacola', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'sacola-titulo', tabindex: '-1' },
       el('div', { class: 'gaveta__topo' },
@@ -224,6 +225,13 @@
     return linhas.join('\n');
   }
 
+  function finalizarWhatsApp() {
+    var url = CFG.whatsappUrl && CFG.whatsappUrl(resumoPedido());
+    if (!url) return;
+    statusGaveta.textContent = 'Abrindo o WhatsApp com a sua lista…';
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
   function finalizarPedido() {
     var texto = resumoPedido();
     var abrir = function (msg) {
@@ -271,7 +279,18 @@
     });
   }
 
+  function preencherLinksWhatsApp() {
+    $$('[data-whatsapp]').forEach(function (a) {
+      var url = CFG.whatsappUrl && CFG.whatsappUrl(a.getAttribute('data-whatsapp') || 'Olá, Divine Essence! Vim pelo site e gostaria de atendimento.');
+      if (!url) { a.hidden = true; return; }
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    });
+  }
+
   function preencherLinksInstagram() {
+    preencherLinksWhatsApp();
     $$('[data-instagram]').forEach(function (a) {
       a.href = a.getAttribute('data-instagram') === 'direct' ? CFG.directUrl : CFG.instagramUrl;
       a.target = '_blank';
@@ -353,7 +372,9 @@
     var form = el('form', { class: 'produto__comprar', novalidate: true },
       el('fieldset', { class: 'campo' }, el('legend', { text: 'Tamanho desejado' }), tamanhos, erro),
       el('button', { class: 'botao', type: 'submit', text: 'Adicionar à seleção' }),
-      el('a', { class: 'botao botao--claro', 'data-instagram': 'direct', href: CFG.directUrl, text: 'Perguntar no Direct' }));
+      el('div', { class: 'produto__contatos' },
+        el('a', { class: 'botao botao--claro', 'data-instagram': 'direct', href: CFG.directUrl, text: 'Perguntar no Direct' }),
+        el('a', { class: 'botao botao--claro', 'data-whatsapp': 'Olá, Divine Essence! Vi no site o look "' + p.nome + '"' + (p.post ? ' (' + urlPost(p) + ')' : '') + '. Podem me informar tamanhos disponíveis e valor?', href: '#', text: 'Perguntar no WhatsApp' })));
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
