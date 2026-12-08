@@ -375,8 +375,12 @@
   function paginaInicio() {
     var alvo = $('#novidades');
     if (!alvo) return;
-    var novos = produtos.filter(function (p) { return p.novidade; }).slice(0, 4);
-    if (!novos.length) novos = produtos.slice(0, 4);
+    // Até 2 looks da vitrine e 2 peças das marcas marcadas como novidade; completa com o que houver.
+    var novidades = produtos.filter(function (p) { return p.novidade; });
+    var daLoja = novidades.filter(function (p) { return !p.fonte; });
+    var dasMarcas = novidades.filter(function (p) { return p.fonte; });
+    var novos = daLoja.slice(0, 2).concat(dasMarcas.slice(0, 2));
+    novidades.concat(produtos).forEach(function (p) { if (novos.length < 4 && novos.indexOf(p) === -1) novos.push(p); });
     alvo.replaceChildren.apply(alvo, novos.map(cartao));
     revelar(alvo);
   }
@@ -389,6 +393,14 @@
     var params = new URLSearchParams(location.search);
     var atual = categorias.indexOf(params.get('categoria')) !== -1 ? params.get('categoria') : 'Todas';
     var seletorMarca = $('#marca');
+    var limpar = $('#limpar-filtros');
+    if (limpar) limpar.addEventListener('click', function () {
+      atual = 'Todas';
+      if (seletorMarca) seletorMarca.value = '';
+      ordem.value = 'destaque';
+      atualizar();
+      var primeiro = $('.chip', chips); if (primeiro) primeiro.focus();
+    });
     if (seletorMarca) {
       MARCAS.forEach(function (m) { seletorMarca.appendChild(el('option', { value: m, text: m })); });
       if (MARCAS.indexOf(params.get('marca')) !== -1) seletorMarca.value = params.get('marca');
@@ -409,7 +421,13 @@
       if (ordem.value === 'az') lista = lista.slice().sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
       if (ordem.value === 'novos') lista = lista.slice().sort(function (a, b) { return (b.novidade ? 1 : 0) - (a.novidade ? 1 : 0); });
       contagem.textContent = lista.length + (lista.length === 1 ? ' peça' : ' peças');
-      if (!lista.length && marca) {
+      if (limpar) limpar.hidden = atual === 'Todas' && !marca;
+      if (!lista.length && marca && atual !== 'Todas') {
+        alvo.replaceChildren(el('div', { class: 'vazio' },
+          el('p', { text: 'Nenhuma peça de ' + marca + ' em ' + atual + ' por enquanto.' }),
+          el('p', null, el('button', { type: 'button', class: 'link-sublinhado botao-texto', text: 'Ver todas as peças de ' + marca,
+            onclick: function () { atual = 'Todas'; atualizar(); } }))));
+      } else if (!lista.length && marca) {
         alvo.replaceChildren(el('div', { class: 'vazio' },
           el('p', { text: 'Ainda não há peças ' + (marca === 'Shoulder' ? 'da ' : 'desta seleção da ') + marca + ' no site.' }),
           el('p', null, el('a', { class: 'link-sublinhado', 'data-instagram': 'direct', href: CFG.directUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Pergunte pelo Direct o que chegou' }))));

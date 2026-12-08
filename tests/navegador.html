@@ -35,6 +35,7 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     ok('classe js no <html>', d.documentElement.classList.contains('js'));
     ok('hero visível sem esperar animação', !d.querySelector('.hero__texto').classList.contains('revela'));
     ok('novidades com 4 looks', d.querySelectorAll('#novidades .cartao').length === 4);
+    ok('novidades misturam vitrine e marcas', [...d.querySelectorAll('#novidades .cartao__meta')].some(m => /Lança Perfume|My Favorite Things/.test(m.textContent)));
     ok('slogan no título principal', d.querySelector('h1').textContent.trim() === 'Vista sua essência.');
     ok('slogan no rodapé', d.querySelector('.rodape__slogan').textContent === 'Vista sua essência.');
     ok('sem rótulos acima dos títulos', d.querySelectorAll('.sobrelinha').length === 0);
@@ -127,6 +128,11 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     ok('filtro de marca pela URL', d.getElementById('marca').value === 'My Favorite Things' && d.querySelectorAll('#colecao .cartao').length === 2, d.querySelectorAll('#colecao .cartao').length);
     d.getElementById('marca').value = 'Shoulder'; d.getElementById('marca').dispatchEvent(new d.defaultView.Event('change'));
     ok('marca sem peças: mensagem com Direct', d.querySelector('#colecao .vazio a[href*="ig.me"]') !== null);
+    d = await abrir(B + 'colecao.html?categoria=Conjuntos&marca=Lan%C3%A7a%20Perfume');
+    ok('filtro combinado vazio: mensagem certa', d.querySelector('#colecao .vazio').textContent.includes('Nenhuma peça de Lança Perfume em Conjuntos'));
+    ok('Limpar filtros visível com filtro ativo', !d.getElementById('limpar-filtros').hidden);
+    d.getElementById('limpar-filtros').click();
+    ok('Limpar filtros mostra todas as peças', d.querySelectorAll('#colecao .cartao').length === 11 && d.getElementById('limpar-filtros').hidden, d.querySelectorAll('#colecao .cartao').length);
     d = await abrir(B + 'produto.html?id=vestido-midi-renda');
     ok('peça de marca: crédito e loja oficial', d.querySelector('.produto__credito') && d.querySelector('.produto__credito a').href.startsWith('https://www.myfavorite.com.br/'));
     ok('peça de marca: 2 fotos', d.querySelectorAll('.produto__galeria img').length === 2);
