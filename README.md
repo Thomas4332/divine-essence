@@ -18,7 +18,7 @@ python3 -m http.server 8000
 | Cores e fontes | `css/estilo.css` (bloco `:root`) |
 | Textos das páginas | `index.html`, `colecao.html`, `produto.html` |
 
-Campos de cada peça: `id` (minúsculas e hífens), `nome`, `categoria`, `descricao`, `tamanhos`, `cor`, `tom` (duas cores hex do degradê provisório) e `novidade`.
+Campos de cada look: `id` (minúsculas e hífens), `nome`, `categoria`, `descricao`, `fotos` (códigos dos arquivos em `img/`), `post` (código da publicação no Instagram), `marca` (opcional) e `novidade`.
 
 ## Como funciona a compra
 
@@ -26,4 +26,4 @@ A sacola fica no navegador da cliente (`localStorage`). Ao finalizar, o resumo �
 
 ## Estado atual
 
-Prévia: identidade visual, fotos e peças são provisórias até chegarem os materiais oficiais do Instagram da marca.
+Logo, fotos e looks vêm do Instagram da loja (via site anterior). Valores e estoque não são publicados: a cliente consulta pelo Direct.

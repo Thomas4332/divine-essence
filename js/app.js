@@ -6,6 +6,8 @@
   var CFG = window.DIVINE_CONFIG || {};
   var CHAVE_SACOLA = 'divine_sacola';
   var MAX_QTD = 10;
+  var TAMANHOS = ['PP', 'P', 'M', 'G', 'GG', 'Único'];
+  var FOTO_OK = /^[A-Za-z0-9_-]{5,20}$/;
   var produtos = [];
   var porId = {};
 
@@ -32,16 +34,29 @@
     return no;
   }
 
-  function corValida(c) { return typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c); }
+  function srcFoto(codigo) { return 'img/' + codigo + '.jpg'; }
 
-  function arte(produto, classeExtra) {
-    var div = el('div', { class: 'arte arco' + (classeExtra ? ' ' + classeExtra : ''), 'aria-hidden': 'true' },
-      el('span', { class: 'arte__monograma', text: 'DE' }));
-    var tom = produto && Array.isArray(produto.tom) ? produto.tom : [];
-    if (corValida(tom[0])) div.style.setProperty('--tom-a', tom[0]);
-    if (corValida(tom[1])) div.style.setProperty('--tom-b', tom[1]);
+  /* Foto dentro da moldura em arco; o degradê do CSS aparece enquanto carrega ou se faltar a imagem. */
+  function arte(produto, indice, opcoes) {
+    opcoes = opcoes || {};
+    var div = el('div', { class: 'arte arco' + (opcoes.classe ? ' ' + opcoes.classe : '') });
+    var fotos = produto && Array.isArray(produto.fotos) ? produto.fotos : [];
+    var codigo = fotos[indice || 0];
+    if (codigo) {
+      div.appendChild(el('img', {
+        src: srcFoto(codigo),
+        alt: opcoes.decorativa ? '' : produto.nome + (fotos.length > 1 ? ', foto ' + ((indice || 0) + 1) + ' de ' + fotos.length : ''),
+        loading: opcoes.prioridade ? 'eager' : 'lazy',
+        decoding: 'async',
+        width: '480', height: '640'
+      }));
+    } else {
+      div.appendChild(el('span', { class: 'arte__monograma', 'aria-hidden': 'true', text: 'DE' }));
+    }
     return div;
   }
+
+  function urlPost(p) { return 'https://www.instagram.com/p/' + encodeURIComponent(p.post) + '/'; }
 
   function urlProduto(p) { return 'produto.html?id=' + encodeURIComponent(p.id); }
 
@@ -49,7 +64,8 @@
   function produtoValido(p) {
     return p && typeof p.id === 'string' && /^[a-z0-9-]{1,60}$/.test(p.id) &&
       typeof p.nome === 'string' && typeof p.categoria === 'string' &&
-      Array.isArray(p.tamanhos);
+      Array.isArray(p.fotos) && p.fotos.length > 0 && p.fotos.every(function (f) { return typeof f === 'string' && FOTO_OK.test(f); }) &&
+      (p.post === undefined || (typeof p.post === 'string' && FOTO_OK.test(p.post)));
   }
 
   function carregarProdutos() {
@@ -64,14 +80,14 @@
   }
 
   function cartao(p) {
-    var midia = el('div', { class: 'cartao__midia' }, arte(p));
+    var midia = el('div', { class: 'cartao__midia' }, arte(p, 0, { decorativa: true }));
     if (p.novidade) midia.appendChild(el('span', { class: 'selo-novo', text: 'Novo' }));
     return el('article', { class: 'cartao revela' },
       el('a', { href: urlProduto(p) },
         midia,
         el('div', { class: 'cartao__info' },
           el('h3', { class: 'cartao__nome', text: p.nome }),
-          el('p', { class: 'cartao__meta', text: p.categoria + ' · Sob consulta' }))));
+          el('p', { class: 'cartao__meta', text: p.categoria + (p.marca ? ' · ' + p.marca : '') }))));
   }
 
   function mensagemErro(alvo, texto) {
@@ -87,7 +103,7 @@
       return dados.filter(function (i) {
         return i && typeof i.id === 'string' && typeof i.tamanho === 'string' &&
           Number.isInteger(i.qtd) && i.qtd >= 1 && i.qtd <= MAX_QTD &&
-          (!produtos.length || (porId[i.id] && porId[i.id].tamanhos.indexOf(i.tamanho) !== -1));
+          TAMANHOS.indexOf(i.tamanho) !== -1 && (!produtos.length || porId[i.id]);
       });
     },
     salvar: function (itens) {
@@ -124,12 +140,12 @@
     lista = el('ul', { class: 'gaveta__lista', 'aria-live': 'polite' });
     statusGaveta = el('p', { class: 'status', role: 'status' });
     rodapeGaveta = el('div', { class: 'gaveta__rodape' },
-      el('p', { text: 'Os pedidos são finalizados pelo Direct do Instagram. Ao continuar, o resumo é copiado para você colar na conversa.' }),
-      el('button', { class: 'botao', type: 'button', id: 'finalizar', onclick: finalizarPedido, text: 'Enviar pedido pelo Instagram' }),
+      el('p', { text: 'Valores, tamanhos e disponibilidade são confirmados pela loja no Direct do Instagram. Ao continuar, a lista é copiada para você colar na conversa.' }),
+      el('button', { class: 'botao', type: 'button', id: 'finalizar', onclick: finalizarPedido, text: 'Consultar pelo Instagram' }),
       statusGaveta);
     gaveta = el('aside', { class: 'gaveta', id: 'sacola', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'sacola-titulo', tabindex: '-1' },
       el('div', { class: 'gaveta__topo' },
-        el('h2', { id: 'sacola-titulo', text: 'Sua sacola' }),
+        el('h2', { id: 'sacola-titulo', text: 'Sua seleção' }),
         el('button', { class: 'icone-botao', type: 'button', 'data-fechar-sacola': '', 'aria-label': 'Fechar sacola', text: 'Fechar ✕' })),
       lista, rodapeGaveta);
     document.body.appendChild(veu);
@@ -172,17 +188,17 @@
     rodapeGaveta.hidden = !itens.length;
     if (!itens.length) {
       lista.appendChild(el('li', { class: 'gaveta__vazia' },
-        el('p', { text: 'Sua sacola está vazia' }),
-        el('p', null, el('a', { class: 'link-sublinhado', href: 'colecao.html', text: 'Ver a coleção' }))));
+        el('p', { text: 'Sua seleção está vazia' }),
+        el('p', null, el('a', { class: 'link-sublinhado', href: 'colecao.html', text: 'Ver os looks' }))));
       return;
     }
     itens.forEach(function (item, i) {
-      var p = porId[item.id] || { nome: item.id, tom: [] };
+      var p = porId[item.id] || { nome: item.id, fotos: [] };
       lista.appendChild(el('li', { class: 'item' },
-        arte(p),
+        arte(p, 0, { decorativa: true }),
         el('div', null,
           el('p', { class: 'item__nome', text: p.nome }),
-          el('p', { class: 'item__meta', text: 'Tamanho ' + item.tamanho + (p.cor ? ' · ' + p.cor : '') }),
+          el('p', { class: 'item__meta', text: 'Tamanho desejado: ' + item.tamanho }),
           el('div', { class: 'item__controles' },
             el('div', { class: 'qtd' },
               el('button', { type: 'button', 'aria-label': 'Diminuir quantidade de ' + p.nome, text: '−', onclick: function () { sacola.alterar(i, -1); renderSacola(); } }),
@@ -198,13 +214,13 @@
   }
 
   function resumoPedido() {
-    var linhas = ['Olá, Divine Essence! Gostaria de fazer este pedido:', ''];
+    var linhas = ['Olá, Divine Essence! Vi estes looks no site e gostaria de saber valores e disponibilidade:', ''];
     sacola.ler().forEach(function (item) {
       var p = porId[item.id];
       if (!p) return;
-      linhas.push('• ' + item.qtd + 'x ' + p.nome + ' — tam. ' + item.tamanho + (p.cor ? ' — ' + p.cor : ''));
+      linhas.push('• ' + item.qtd + 'x ' + p.nome + ' — tamanho ' + item.tamanho + (p.post ? ' — ' + urlPost(p) : ''));
     });
-    linhas.push('', 'Pode me passar valores e disponibilidade?');
+    linhas.push('', 'Obrigada!');
     return linhas.join('\n');
   }
 
@@ -328,16 +344,16 @@
 
     var erro = el('p', { class: 'mensagem-erro', role: 'alert' });
     var tamanhos = el('div', { class: 'tamanhos' });
-    p.tamanhos.forEach(function (t, i) {
+    TAMANHOS.forEach(function (t, i) {
       var idCampo = 'tam-' + i;
       tamanhos.appendChild(el('input', { type: 'radio', name: 'tamanho', id: idCampo, value: t }));
       tamanhos.appendChild(el('label', { for: idCampo, text: t }));
     });
 
     var form = el('form', { class: 'produto__comprar', novalidate: true },
-      el('fieldset', { class: 'campo' }, el('legend', { text: 'Tamanho' }), tamanhos, erro),
-      el('button', { class: 'botao', type: 'submit', text: 'Adicionar à sacola' }),
-      el('a', { class: 'botao botao--claro', 'data-instagram': 'direct', href: CFG.directUrl, text: 'Tirar dúvidas no Direct' }));
+      el('fieldset', { class: 'campo' }, el('legend', { text: 'Tamanho desejado' }), tamanhos, erro),
+      el('button', { class: 'botao', type: 'submit', text: 'Adicionar à seleção' }),
+      el('a', { class: 'botao botao--claro', 'data-instagram': 'direct', href: CFG.directUrl, text: 'Perguntar no Direct' }));
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -348,26 +364,26 @@
       abrirSacola();
     });
 
-    var medidas = [['PP', '80–84', '62–66', '88–92'], ['P', '85–89', '67–71', '93–97'], ['M', '90–94', '72–76', '98–102'], ['G', '95–100', '77–82', '103–108'], ['GG', '101–106', '83–88', '109–114']];
-    var corpo = el('tbody');
-    medidas.forEach(function (m) { corpo.appendChild(el('tr', null, el('td', { text: m[0] }), el('td', { text: m[1] }), el('td', { text: m[2] }), el('td', { text: m[3] }))); });
-    var tabela = el('table', { class: 'tabela' },
-      el('caption', { class: 'sobrelinha', text: 'Medidas de referência — confirme no Direct' }),
-      el('thead', null, el('tr', null, el('th', { scope: 'col', text: 'Tam.' }), el('th', { scope: 'col', text: 'Busto' }), el('th', { scope: 'col', text: 'Cintura' }), el('th', { scope: 'col', text: 'Quadril' }))),
-      corpo);
+    var galeria = el('div', { class: 'produto__galeria' + (p.fotos.length === 1 ? ' produto__galeria--unica' : '') });
+    p.fotos.forEach(function (_, i) { galeria.appendChild(arte(p, i, { prioridade: i === 0 })); });
+
+    var detalhes = el('div', { class: 'detalhes' },
+      el('details', null, el('summary', { text: 'Como consultar' }), el('div', { class: 'conteudo', text: 'Adicione os looks à sua seleção e envie a lista pelo Direct do Instagram. A loja responde com valores, tamanhos disponíveis, formas de pagamento e frete.' })),
+      el('details', null, el('summary', { text: 'Envio' }), el('div', { class: 'conteudo', text: 'Loja física em Sertânia (PE), com envio para todo o Brasil. Informe seu CEP no atendimento para calcular o frete.' })));
+    if (p.post) {
+      detalhes.appendChild(el('p', { class: 'produto__post' },
+        el('a', { class: 'link-sublinhado', href: urlPost(p), target: '_blank', rel: 'noopener noreferrer', text: 'Ver a publicação no Instagram' })));
+    }
 
     alvo.replaceChildren(
-      el('div', { class: 'produto__galeria' }, arte(p), arte(p), arte(p)),
+      galeria,
       el('div', { class: 'produto__info' },
-        el('p', { class: 'sobrelinha', text: p.categoria }),
+        el('p', { class: 'sobrelinha', text: p.categoria + (p.marca ? ' · ' + p.marca : '') }),
         el('h1', { class: 'titulo-l', text: p.nome }),
-        el('p', { class: 'produto__preco', text: 'Preço sob consulta' + (p.cor ? ' · ' + p.cor : '') }),
+        el('p', { class: 'produto__preco', text: 'Valor e tamanhos sob consulta' }),
         el('p', { class: 'produto__desc', text: p.descricao || '' }),
         form,
-        el('div', { class: 'detalhes' },
-          el('details', null, el('summary', { text: 'Guia de medidas (cm)' }), el('div', { class: 'conteudo' }, tabela)),
-          el('details', null, el('summary', { text: 'Cuidados' }), el('div', { class: 'conteudo', text: 'Lavar à mão com água fria, secar à sombra e passar em temperatura baixa.' })),
-          el('details', null, el('summary', { text: 'Como comprar' }), el('div', { class: 'conteudo', text: 'Adicione as peças à sacola e envie o pedido pelo Direct do Instagram. Respondemos com valores, disponibilidade, formas de pagamento e entrega.' })))));
+        detalhes));
     preencherLinksInstagram();
   }
 

@@ -1,12 +1,12 @@
-/* Divine Essence — identidade provisória. Troque as cores em :root quando a paleta oficial chegar. */
+/* Divine Essence — preto e dourado do logo, sobre papel marfim. */
 :root {
   --papel: #FBF8F3;
   --marfim: #F3ECE1;
-  --tinta: #1E1A16;
+  --tinta: #141210;
   --tinta-2: #5E554C;
   --linha: #E2D8CA;
-  --argila: #A65E46;
-  --ouro: #B89466;
+  --argila: #8C6A2F; /* dourado escuro: destaques e foco com contraste AA */
+  --ouro: #C9A45C;
   --serif: 'Bodoni Moda', 'Didot', 'Times New Roman', serif;
   --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --borda: max(1.25rem, 4vw);
@@ -93,6 +93,9 @@ em, .italico { font-style: italic; }
   letter-spacing: .32em; text-transform: uppercase; white-space: nowrap;
 }
 .marca span { font-style: italic; text-transform: none; letter-spacing: .02em; }
+.marca { display: inline-flex; align-items: center; justify-content: center; gap: .8rem; }
+.marca__selo { width: 2.6rem; height: 2.6rem; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px var(--ouro); }
+@media (max-width: 480px) { .marca__selo { display: none; } }
 .nav { grid-column: 1; grid-row: 1; display: flex; gap: 2rem; }
 .nav a { font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; }
 .nav a[aria-current="page"] { color: var(--argila); }
@@ -127,9 +130,11 @@ em, .italico { font-style: italic; }
 .arco { border-radius: 999px 999px 0 0; overflow: hidden; }
 .arte {
   position: relative; display: grid; place-items: center;
-  background: linear-gradient(160deg, var(--tom-a, var(--marfim)), var(--tom-b, var(--ouro)));
+  background: linear-gradient(160deg, var(--tom-a, var(--marfim)), var(--tom-b, #D9C7A3));
   aspect-ratio: 3 / 4;
 }
+.arte img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.arte:has(img)::after { display: none; }
 .arte::after {
   content: ''; position: absolute; inset: 0;
   background: radial-gradient(120% 70% at 30% 15%, rgba(255,255,255,.35), transparent 60%);
@@ -145,7 +150,7 @@ em, .italico { font-style: italic; }
 .hero__texto .texto { margin: 2rem 0 2.5rem; font-size: 1.05rem; }
 .hero__acoes { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; }
 .hero__arte { position: relative; }
-.hero__arte .arte { aspect-ratio: 4 / 5.4; --tom-a: #EAD3C3; --tom-b: #A65E46; }
+.hero__arte .arte { aspect-ratio: 4 / 5.4; }
 .hero__selo {
   position: absolute; left: -2.5rem; bottom: 2.5rem; z-index: 2;
   width: 7.5rem; height: 7.5rem; border-radius: 50%;
@@ -182,7 +187,7 @@ em, .italico { font-style: italic; }
 .cartao__meta { font-size: .8rem; color: var(--tinta-2); margin: 0; }
 
 /* Categorias */
-.categorias { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--linha); }
+.categorias { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--linha); }
 .categorias a {
   padding: 2rem 1rem; border-bottom: 1px solid var(--linha); border-right: 1px solid var(--linha);
   font-family: var(--serif); font-size: clamp(1.4rem, 2.4vw, 2rem); text-align: center;
@@ -223,7 +228,9 @@ em, .italico { font-style: italic; }
 /* Produto */
 .produto { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(2rem, 6vw, 6rem); padding: clamp(2rem, 5vw, 4rem) 0 clamp(4rem, 8vw, 7rem); }
 .produto__galeria { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
-.produto__galeria .arte:first-child { grid-column: 1 / -1; aspect-ratio: 4 / 4.6; }
+.produto__galeria .arte:first-child { grid-column: 1 / -1; aspect-ratio: 3 / 4; }
+.produto__galeria--unica { max-width: 34rem; }
+.produto__post { padding-top: 1.25rem; }
 .produto__info { position: sticky; top: 7rem; align-self: start; }
 .produto__preco { font-size: 1rem; color: var(--tinta-2); margin: 1rem 0 2rem; }
 .produto__desc { color: var(--tinta-2); margin: 0 0 2rem; }
@@ -328,3 +335,15 @@ body.sacola-aberta { overflow: hidden; }
 .arte--t3 { --tom-a: #E8D6B0; --tom-b: #B89466; }
 .arte--t4 { --tom-a: #D79A7E; --tom-b: #A65E46; }
 .arte--t5 { --tom-a: #4A433D; --tom-b: #1E1A16; }
+
+/* Marcas da casa */
+.marcas { border-block: 1px solid var(--linha); padding: 1.6rem 0; overflow: hidden; }
+.marcas__lista { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem clamp(1.5rem, 5vw, 4.5rem); list-style: none; margin: 0; padding: 0; }
+.marcas__lista li { font-family: var(--serif); font-size: clamp(1.15rem, 2vw, 1.5rem); font-style: italic; color: var(--tinta-2); }
+.marcas__lista li::before { content: '✦'; font-style: normal; color: var(--ouro); font-size: .7em; margin-right: clamp(1.5rem, 5vw, 4.5rem); }
+.marcas__lista li:first-child::before { display: none; }
+.local { display: inline-flex; align-items: center; gap: .5rem; }
+.insta__mosaico a { display: block; overflow: hidden; }
+.insta__mosaico img { width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform .8s var(--ease); }
+.insta__mosaico a:hover img { transform: scale(1.06); }
+.rodape .marca { justify-content: flex-start; }
