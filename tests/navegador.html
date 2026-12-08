@@ -122,6 +122,15 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     ok('filtro: aria-pressed', chip.getAttribute('aria-pressed') === 'true');
     ok('filtro: URL atualizada', d.defaultView.location.search.includes('categoria=Conjuntos'));
 
+    // marcas da casa
+    d = await abrir(B + 'colecao.html?marca=My%20Favorite%20Things');
+    ok('filtro de marca pela URL', d.getElementById('marca').value === 'My Favorite Things' && d.querySelectorAll('#colecao .cartao').length === 2, d.querySelectorAll('#colecao .cartao').length);
+    d.getElementById('marca').value = 'Shoulder'; d.getElementById('marca').dispatchEvent(new d.defaultView.Event('change'));
+    ok('marca sem peças: mensagem com Direct', d.querySelector('#colecao .vazio a[href*="ig.me"]') !== null);
+    d = await abrir(B + 'produto.html?id=vestido-midi-renda');
+    ok('peça de marca: crédito e loja oficial', d.querySelector('.produto__credito') && d.querySelector('.produto__credito a').href.startsWith('https://www.myfavorite.com.br/'));
+    ok('peça de marca: 2 fotos', d.querySelectorAll('.produto__galeria img').length === 2);
+
     // 404 com caminhos absolutos e catálogo
     d.defaultView.localStorage.setItem('divine_sacola', JSON.stringify([{ id: 'look-bege', tamanho: 'M', qtd: 1 }]));
     d = await abrir(B + '404.html');

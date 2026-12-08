@@ -207,7 +207,7 @@ em, .italico { font-style: italic; }
 .cartao__meta { font-size: .8rem; color: var(--tinta-2); margin: 0; }
 
 /* Categorias */
-.categorias { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--linha); }
+.categorias { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--linha); }
 .categorias a {
   padding: 2rem 1rem; border-bottom: 1px solid var(--linha); border-right: 1px solid var(--linha);
   font-family: var(--serif); font-size: clamp(1.4rem, 2.4vw, 2rem); text-align: center;
@@ -384,3 +384,9 @@ body.sacola-aberta { overflow: hidden; }
 }
 /* Foco dourado nas áreas escuras (ouro sobre ameixa 7:1; o rosa ficaria em 2,7:1). */
 .aviso :focus-visible, .rodape :focus-visible { outline-color: var(--ouro); }
+
+.filtros__selects { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
+.marcas__lista a { transition: color .25s var(--ease); }
+.marcas__lista a:hover { color: var(--rosa); }
+.produto__credito { font-size: .8rem; color: var(--tinta-2); padding-top: .75rem; }
+@media (max-width: 1024px) and (min-width: 721px) { .categorias { grid-template-columns: repeat(2, 1fr); } .categorias a:nth-child(2n) { border-right: 0; } }

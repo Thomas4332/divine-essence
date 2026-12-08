@@ -4,7 +4,9 @@
     "nome": "Blusa escura com jeans",
     "categoria": "Jeans e shorts",
     "descricao": "Blusa escura de gola alta e calça jeans de lavagem média, em uma produção casual fotografada em frente à loja.",
-    "fotos": ["DgXy86dJYeU"],
+    "fotos": [
+      "DgXy86dJYeU"
+    ],
     "post": "DgXy86dJYeU",
     "novidade": true
   },
@@ -13,7 +15,9 @@
     "nome": "Conjunto rosa atoalhado",
     "categoria": "Conjuntos",
     "descricao": "Blusa rosa de gola polo contrastante e short com amarração, com acabamento listrado em verde.",
-    "fotos": ["DgAYkeYMsjp"],
+    "fotos": [
+      "DgAYkeYMsjp"
+    ],
     "post": "DgAYkeYMsjp",
     "marca": "LP Easy",
     "novidade": true
@@ -23,7 +27,11 @@
     "nome": "Camiseta estampada com jeans",
     "categoria": "Jeans e shorts",
     "descricao": "Camiseta clara com estampa frontal e jeans de lavagem escura. Veja os três enquadramentos.",
-    "fotos": ["DgNcid-MBNY", "DgNcYFEsZLl", "DgNbcMgsUBp"],
+    "fotos": [
+      "DgNcid-MBNY",
+      "DgNcYFEsZLl",
+      "DgNbcMgsUBp"
+    ],
     "post": "DgNcid-MBNY",
     "novidade": true
   },
@@ -32,7 +40,10 @@
     "nome": "Look bege de duas peças",
     "categoria": "Conjuntos",
     "descricao": "Blusa bege com gola de renda e saia na mesma cartela, em dois enquadramentos em frente à vitrine.",
-    "fotos": ["Df7aPPluBQ9", "Df7aGTjBjtq"],
+    "fotos": [
+      "Df7aPPluBQ9",
+      "Df7aGTjBjtq"
+    ],
     "post": "Df7aPPluBQ9",
     "novidade": true
   },
@@ -41,7 +52,9 @@
     "nome": "Vestido escuro com bolsa estruturada",
     "categoria": "Vestidos e saias",
     "descricao": "Vestido escuro combinado com bolsa de alça curta, fotografado ao ar livre.",
-    "fotos": ["Df8Gridssk_"],
+    "fotos": [
+      "Df8Gridssk_"
+    ],
     "post": "Df8Gridssk_",
     "novidade": false
   },
@@ -50,8 +63,76 @@
     "nome": "Camiseta preta e short jeans",
     "categoria": "Jeans e shorts",
     "descricao": "Camiseta preta com lettering e short jeans claro. Foto de corpo inteiro e detalhe da parte de cima.",
-    "fotos": ["Df5dMIXvNIG", "Df5dS0AvhYt"],
+    "fotos": [
+      "Df5dMIXvNIG",
+      "Df5dS0AvhYt"
+    ],
     "post": "Df5dMIXvNIG",
+    "novidade": false
+  },
+  {
+    "id": "vestido-babados-trico",
+    "nome": "Vestido curto com babados de tricô",
+    "categoria": "Vestidos e saias",
+    "marca": "Lança Perfume",
+    "descricao": "Vestido curto de tricô com babados, leve e romântico, para o dia ou um fim de tarde.",
+    "fotos": [
+      "lp-503VE000756-1",
+      "lp-503VE000756-2"
+    ],
+    "fonte": "https://www.lancaperfume.com.br/vestido-curto-com-babados-de-trico-503ve000756/p",
+    "novidade": true
+  },
+  {
+    "id": "vestido-longo-trico",
+    "nome": "Vestido longo de tricô",
+    "categoria": "Vestidos e saias",
+    "marca": "Lança Perfume",
+    "descricao": "Vestido longo de tricô com caimento fluido, confortável e elegante.",
+    "fotos": [
+      "lp-503VE000753-1",
+      "lp-503VE000753-2"
+    ],
+    "fonte": "https://www.lancaperfume.com.br/vestido-longo-de-trico-503ve000753/p",
+    "novidade": false
+  },
+  {
+    "id": "vestido-midi-renda",
+    "nome": "Vestido super midi de renda",
+    "categoria": "Vestidos e saias",
+    "marca": "My Favorite Things",
+    "descricao": "Vestido super midi de renda, delicado e marcante, com gola alta.",
+    "fotos": [
+      "mft-502VE014363-1",
+      "mft-502VE014363-2"
+    ],
+    "fonte": "https://www.myfavorite.com.br/vestido-super-midi-de-renda-502ve014363/p",
+    "novidade": true
+  },
+  {
+    "id": "vestido-midi-tule",
+    "nome": "Vestido super midi de tule estampado",
+    "categoria": "Vestidos e saias",
+    "marca": "My Favorite Things",
+    "descricao": "Vestido super midi de tule estampado com manga curta, leve e feminino.",
+    "fotos": [
+      "mft-502VE014362-1",
+      "mft-502VE014362-2"
+    ],
+    "fonte": "https://www.myfavorite.com.br/vestido-super-midi-de-tule-estampado-manga-curta-502ve014362/p",
+    "novidade": false
+  },
+  {
+    "id": "tshirt-bordada-easy",
+    "nome": "T-shirt bordada Lança Perfume Easy",
+    "categoria": "Blusas e camisetas",
+    "marca": "LP Easy",
+    "descricao": "T-shirt de manga curta com bordado da linha Easy, básica com assinatura.",
+    "fotos": [
+      "easy-502TS005501-1",
+      "easy-502TS005501-2"
+    ],
+    "fonte": "https://www.lancaperfume.com.br/t-shirt-manga-curta-bordado-lanca-perfume-easy-502ts005501/p",
     "novidade": false
   }
 ]

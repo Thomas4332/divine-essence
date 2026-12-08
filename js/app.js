@@ -15,6 +15,9 @@
   var MAX_QTD = 10;
   var TAMANHOS = ['PP', 'P', 'M', 'G', 'GG', 'Único'];
   var FOTO_OK = /^[A-Za-z0-9_-]{5,20}$/;
+  // Marcas da casa (ordem de exibição) e lojas oficiais aceitas como fonte das fotos autorizadas.
+  var MARCAS = ['Lança Perfume', 'LP Easy', 'My Favorite Things', 'Shoulder'];
+  var FONTE_OK = /^https:\/\/www\.(lancaperfume|myfavorite|shoulder)\.com\.br\/[a-z0-9\/-]+$/;
   var produtos = [];
   var porId = {};
   var catalogo = null;           // promessa do catálogo, carregado em todas as páginas
@@ -86,7 +89,9 @@
     return p && typeof p.id === 'string' && /^[a-z0-9-]{1,60}$/.test(p.id) &&
       typeof p.nome === 'string' && typeof p.categoria === 'string' &&
       Array.isArray(p.fotos) && p.fotos.length > 0 && p.fotos.every(function (f) { return typeof f === 'string' && FOTO_OK.test(f); }) &&
-      (p.post === undefined || (typeof p.post === 'string' && FOTO_OK.test(p.post)));
+      (p.post === undefined || (typeof p.post === 'string' && FOTO_OK.test(p.post))) &&
+      (p.fonte === undefined || (typeof p.fonte === 'string' && FONTE_OK.test(p.fonte))) &&
+      (p.marca === undefined || MARCAS.indexOf(p.marca) !== -1);
   }
 
   function carregarProdutos() {
@@ -383,6 +388,12 @@
       .filter(function (c, i, a) { return a.indexOf(c) === i; });
     var params = new URLSearchParams(location.search);
     var atual = categorias.indexOf(params.get('categoria')) !== -1 ? params.get('categoria') : 'Todas';
+    var seletorMarca = $('#marca');
+    if (seletorMarca) {
+      MARCAS.forEach(function (m) { seletorMarca.appendChild(el('option', { value: m, text: m })); });
+      if (MARCAS.indexOf(params.get('marca')) !== -1) seletorMarca.value = params.get('marca');
+      seletorMarca.addEventListener('change', function () { atualizar(); });
+    }
 
     chips.replaceChildren.apply(chips, ['Todas'].concat(categorias).map(function (c) {
       return el('button', { type: 'button', class: 'chip', 'data-categoria': c, text: c,
@@ -391,15 +402,23 @@
 
     function atualizar() {
       $$('.chip', chips).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-categoria') === atual)); });
-      var lista = produtos.filter(function (p) { return atual === 'Todas' || p.categoria === atual; });
+      var marca = seletorMarca ? seletorMarca.value : '';
+      var lista = produtos.filter(function (p) {
+        return (atual === 'Todas' || p.categoria === atual) && (!marca || p.marca === marca);
+      });
       if (ordem.value === 'az') lista = lista.slice().sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
       if (ordem.value === 'novos') lista = lista.slice().sort(function (a, b) { return (b.novidade ? 1 : 0) - (a.novidade ? 1 : 0); });
       contagem.textContent = lista.length + (lista.length === 1 ? ' peça' : ' peças');
-      if (!lista.length) mensagemErro(alvo, 'Nenhuma peça nesta categoria por enquanto.');
+      if (!lista.length && marca) {
+        alvo.replaceChildren(el('div', { class: 'vazio' },
+          el('p', { text: 'Ainda não há peças ' + (marca === 'Shoulder' ? 'da ' : 'desta seleção da ') + marca + ' no site.' }),
+          el('p', null, el('a', { class: 'link-sublinhado', 'data-instagram': 'direct', href: CFG.directUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Pergunte pelo Direct o que chegou' }))));
+      } else if (!lista.length) mensagemErro(alvo, 'Nenhuma peça nesta categoria por enquanto.');
       else alvo.replaceChildren.apply(alvo, lista.map(cartao));
       revelar(alvo);
       var url = new URL(location.href);
       if (atual === 'Todas') url.searchParams.delete('categoria'); else url.searchParams.set('categoria', atual);
+      if (!marca) url.searchParams.delete('marca'); else url.searchParams.set('marca', marca);
       history.replaceState(null, '', url);
     }
 
@@ -470,6 +489,10 @@
     if (p.post) {
       detalhes.appendChild(el('p', { class: 'produto__post' },
         el('a', { class: 'link-sublinhado', href: urlPost(p), target: '_blank', rel: 'noopener noreferrer', text: 'Ver a publicação no Instagram' })));
+    }
+    if (p.fonte && p.marca) {
+      detalhes.appendChild(el('p', { class: 'produto__credito', text: 'Foto: ' + p.marca + ', uso autorizado. ' },
+        el('a', { class: 'link-sublinhado', href: p.fonte, target: '_blank', rel: 'noopener noreferrer', text: 'Ver na loja oficial' })));
     }
 
     alvo.replaceChildren(
