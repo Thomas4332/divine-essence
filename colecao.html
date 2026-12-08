@@ -48,6 +48,12 @@
     <h1 class="titulo-l mb-l">Todos os <em>looks</em></h1>
     <div class="filtros">
       <div class="chips" id="chips" role="group" aria-label="Filtrar por categoria"></div>
+      <div class="filtros__selects">
+      <label class="ordenar">Marca
+        <select id="marca">
+          <option value="">Todas</option>
+        </select>
+      </label>
       <label class="ordenar">Ordenar
         <select id="ordem">
           <option value="destaque">Destaques</option>
@@ -55,6 +61,8 @@
           <option value="az">A–Z</option>
         </select>
       </label>
+      <button type="button" class="link-sublinhado botao-texto" id="limpar-filtros" hidden>Limpar filtros</button>
+      </div>
     </div>
     <p class="contagem" id="contagem" aria-live="polite"></p>
     <div class="grade" id="colecao"><p class="carregando">Carregando peças…</p></div>

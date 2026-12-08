@@ -15,7 +15,7 @@ https://thomas4332.github.io/divine-essence/
 
 - **Nunca publique preço, estoque, valor de frete, prazo ou forma de pagamento.** Tudo é "sob consulta" pelo Instagram (canal principal) ou WhatsApp (secundário).
 - Pode dizer que a loja fica em Sertânia (PE) e que **envia para todo o Brasil** (informação da própria loja); o valor do frete é sempre consultado.
-- Fotos e looks vêm só do Instagram da loja (@divineessence.moda). Não use fotos de banco de imagens, de outras marcas ou geradas por IA como se fossem produtos.
+- Fotos e looks vêm do Instagram da loja (@divineessence.moda) **ou** das lojas oficiais das marcas da casa (Lança Perfume, LP Easy, My Favorite Things, Shoulder), que a loja informou ter **autorização** para usar (08/12/2026). Fotos de marca levam `marca` e `fonte` (link da loja oficial) em `data/produtos.json`, aparecem com crédito e com disponibilidade sob consulta. Só peças selecionadas, nunca o catálogo inteiro. Nada de banco de imagens, outras marcas ou fotos geradas por IA.
 - Não copie textos, imagens ou código de outras lojas. Inspiração de layout, sim; cópia, não.
 - Contatos só em `js/config.js`. Não espalhe telefone ou usuário em outros arquivos JS.
 
