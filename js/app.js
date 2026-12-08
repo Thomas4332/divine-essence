@@ -3,6 +3,13 @@
 (function () {
   'use strict';
 
+  document.documentElement.classList.add('js');
+
+  // Raiz do site a partir do próprio script (…/js/app.js → …/), para a 404 em qualquer caminho.
+  var BASE = (function () {
+    try { return new URL('..', document.currentScript.src).href; } catch (e) { return ''; }
+  })();
+
   var CFG = window.DIVINE_CONFIG || {};
   var CHAVE_SACOLA = 'divine_sacola';
   var MAX_QTD = 10;
@@ -10,6 +17,10 @@
   var FOTO_OK = /^[A-Za-z0-9_-]{5,20}$/;
   var produtos = [];
   var porId = {};
+  var catalogo = null;           // promessa do catálogo, carregado em todas as páginas
+  var armazenamentoOk = true;    // false quando o navegador recusa o localStorage
+  var memoria = [];              // seleção em memória quando não há armazenamento
+  var catalogoFalhou = false;
 
   /* ---------- utilitários ---------- */
   function $(sel, raiz) { return (raiz || document).querySelector(sel); }
@@ -34,7 +45,7 @@
     return no;
   }
 
-  function srcFoto(codigo) { return 'img/' + codigo + '.jpg'; }
+  function srcFoto(codigo, mini) { return BASE + 'img/' + (mini ? 'mini/' : '') + codigo + '.jpg'; }
 
   /* Foto dentro da moldura em arco; o degradê do CSS aparece enquanto carrega ou se faltar a imagem. */
   function arte(produto, indice, opcoes) {
@@ -44,11 +55,11 @@
     var codigo = fotos[indice || 0];
     if (codigo) {
       div.appendChild(el('img', {
-        src: srcFoto(codigo),
+        src: srcFoto(codigo, opcoes.mini),
         alt: opcoes.decorativa ? '' : produto.nome + (fotos.length > 1 ? ', foto ' + ((indice || 0) + 1) + ' de ' + fotos.length : ''),
         loading: opcoes.prioridade ? 'eager' : 'lazy',
         decoding: 'async',
-        width: '480', height: '640'
+        width: opcoes.mini ? '160' : '480', height: opcoes.mini ? '213' : '640'
       }));
     } else {
       div.appendChild(el('span', { class: 'arte__monograma', 'aria-hidden': 'true', text: 'DE' }));
@@ -58,7 +69,7 @@
 
   function urlPost(p) { return 'https://www.instagram.com/p/' + encodeURIComponent(p.post) + '/'; }
 
-  function urlProduto(p) { return 'produto.html?id=' + encodeURIComponent(p.id); }
+  function urlProduto(p) { return BASE + 'produto.html?id=' + encodeURIComponent(p.id); }
 
   /* ---------- catálogo ---------- */
   function produtoValido(p) {
@@ -69,7 +80,7 @@
   }
 
   function carregarProdutos() {
-    return fetch('data/produtos.json', { cache: 'no-cache', credentials: 'same-origin' })
+    return fetch(BASE + 'data/produtos.json', { cache: 'no-cache', credentials: 'same-origin' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (lista) {
         produtos = Array.isArray(lista) ? lista.filter(produtoValido) : [];
@@ -98,7 +109,10 @@
   var sacola = {
     ler: function () {
       var dados;
-      try { dados = JSON.parse(localStorage.getItem(CHAVE_SACOLA) || '[]'); } catch (e) { dados = []; }
+      if (!armazenamentoOk) dados = memoria;
+      else {
+        try { dados = JSON.parse(localStorage.getItem(CHAVE_SACOLA) || '[]'); } catch (e) { dados = []; }
+      }
       if (!Array.isArray(dados)) return [];
       return dados.filter(function (i) {
         return i && typeof i.id === 'string' && typeof i.tamanho === 'string' &&
@@ -107,7 +121,11 @@
       });
     },
     salvar: function (itens) {
-      try { localStorage.setItem(CHAVE_SACOLA, JSON.stringify(itens)); } catch (e) { /* modo privado */ }
+      memoria = itens;
+      if (armazenamentoOk) {
+        try { localStorage.setItem(CHAVE_SACOLA, JSON.stringify(itens)); }
+        catch (e) { armazenamentoOk = false; }
+      }
       atualizarSacola();
     },
     adicionar: function (id, tamanho, qtd) {
@@ -147,7 +165,7 @@
     gaveta = el('aside', { class: 'gaveta', id: 'sacola', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'sacola-titulo', tabindex: '-1' },
       el('div', { class: 'gaveta__topo' },
         el('h2', { id: 'sacola-titulo', text: 'Sua seleção' }),
-        el('button', { class: 'icone-botao', type: 'button', 'data-fechar-sacola': '', 'aria-label': 'Fechar sacola', text: 'Fechar ✕' })),
+        el('button', { class: 'icone-botao', type: 'button', 'data-fechar-sacola': '', 'data-foco': 'fechar', 'aria-label': 'Fechar seleção', text: 'Fechar ✕' })),
       lista, rodapeGaveta);
     document.body.appendChild(veu);
     document.body.appendChild(gaveta);
@@ -157,6 +175,7 @@
       else if (e.target.closest('[data-fechar-sacola]')) fecharSacola();
     });
     document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') fecharMenu(true);
       if (!document.body.classList.contains('sacola-aberta')) return;
       if (e.key === 'Escape') fecharSacola();
       if (e.key === 'Tab') prenderFoco(e);
@@ -164,49 +183,75 @@
   }
 
   function prenderFoco(e) {
-    var focaveis = $$('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])', gaveta);
+    var focaveis = $$('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])', gaveta)
+      .filter(function (n) { return !n.closest('[hidden]'); });
     if (!focaveis.length) return;
     var primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1];
     if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }
     else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
   }
 
+  function fundoInerte(sim) {
+    $$('body > *').forEach(function (n) {
+      if (n !== gaveta && !n.classList.contains('veu')) n.inert = sim;
+    });
+  }
+
   function abrirSacola() {
     ultimoFoco = document.activeElement;
-    statusGaveta.textContent = '';
+    fecharMenu(false);
+    statusGaveta.textContent = armazenamentoOk ? '' : 'Seu navegador não permite salvar: a seleção vale só enquanto esta página estiver aberta.';
     renderSacola();
     document.body.classList.add('sacola-aberta');
+    fundoInerte(true);
     gaveta.focus();
+    // Itens salvos antes do catálogo carregar ganham nome e foto assim que ele chega.
+    if (catalogo && !produtos.length) catalogo.then(function () {
+      var atual = document.activeElement && document.activeElement.getAttribute('data-foco');
+      renderSacola(atual || undefined);
+    }, function () {});
   }
   function fecharSacola() {
     document.body.classList.remove('sacola-aberta');
+    fundoInerte(false);
     if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
   }
 
-  function renderSacola() {
+  /* Redesenha a lista; `foco` é o data-foco do controle que deve receber o foco depois. */
+  function renderSacola(foco) {
     var itens = sacola.ler();
     lista.replaceChildren();
     rodapeGaveta.hidden = !itens.length;
     if (!itens.length) {
       lista.appendChild(el('li', { class: 'gaveta__vazia' },
         el('p', { text: 'Sua seleção está vazia' }),
-        el('p', null, el('a', { class: 'link-sublinhado', href: 'colecao.html', text: 'Ver os looks' }))));
-      return;
+        el('p', null, el('a', { class: 'link-sublinhado', href: BASE + 'colecao.html', text: 'Ver os looks', 'data-foco': 'vazia' }))));
     }
     itens.forEach(function (item, i) {
-      var p = porId[item.id] || { nome: item.id, fotos: [] };
+      var p = porId[item.id] || { nome: 'Look salvo', fotos: [] };
+      var mudar = function (delta, chave) {
+        return function () {
+          var antes = sacola.ler().length;
+          sacola.alterar(i, delta);
+          renderSacola(sacola.ler().length < antes ? 'remover-' + Math.min(i, antes - 2) : chave);
+        };
+      };
       lista.appendChild(el('li', { class: 'item' },
-        arte(p, 0, { decorativa: true }),
+        arte(p, 0, { decorativa: true, mini: true }),
         el('div', null,
           el('p', { class: 'item__nome', text: p.nome }),
           el('p', { class: 'item__meta', text: 'Tamanho desejado: ' + item.tamanho }),
           el('div', { class: 'item__controles' },
             el('div', { class: 'qtd' },
-              el('button', { type: 'button', 'aria-label': 'Diminuir quantidade de ' + p.nome, text: '−', onclick: function () { sacola.alterar(i, -1); renderSacola(); } }),
+              el('button', { type: 'button', 'data-foco': 'menos-' + i, 'aria-label': 'Diminuir quantidade de ' + p.nome, text: '−', onclick: mudar(-1, 'menos-' + i) }),
               el('span', { text: String(item.qtd), 'aria-label': 'Quantidade ' + item.qtd }),
-              el('button', { type: 'button', 'aria-label': 'Aumentar quantidade de ' + p.nome, text: '+', disabled: item.qtd >= MAX_QTD, onclick: function () { sacola.alterar(i, 1); renderSacola(); } })),
-            el('button', { type: 'button', class: 'remover', text: 'Remover', onclick: function () { sacola.remover(i); renderSacola(); } })))));
+              el('button', { type: 'button', 'data-foco': 'mais-' + i, 'aria-label': 'Aumentar quantidade de ' + p.nome, text: '+', disabled: item.qtd >= MAX_QTD, onclick: mudar(1, 'mais-' + i) })),
+            el('button', { type: 'button', class: 'remover', 'data-foco': 'remover-' + i, 'aria-label': 'Remover ' + p.nome, text: 'Remover', onclick: function () { sacola.remover(i); renderSacola('remover-' + Math.max(0, i - 1)); } })))));
     });
+    if (foco) {
+      var alvo = $('[data-foco="' + foco + '"]:not([disabled])', gaveta) || $('[data-foco="vazia"]', gaveta) || $('[data-foco="fechar"]', gaveta);
+      if (alvo) alvo.focus();
+    }
   }
 
   function atualizarSacola() {
@@ -218,14 +263,21 @@
     var linhas = ['Olá, Divine Essence! Vi estes looks no site e gostaria de saber valores e disponibilidade:', ''];
     sacola.ler().forEach(function (item) {
       var p = porId[item.id];
-      if (!p) return;
+      if (!p) { linhas.push('• ' + item.qtd + 'x look "' + item.id + '" — tamanho ' + item.tamanho); return; }
       linhas.push('• ' + item.qtd + 'x ' + p.nome + ' — tamanho ' + item.tamanho + (p.post ? ' — ' + urlPost(p) : ''));
     });
     linhas.push('', 'Obrigada!');
     return linhas.join('\n');
   }
 
+  function podeFinalizar() {
+    if (!sacola.ler().length) return false;
+    if (!produtos.length && !catalogoFalhou) { statusGaveta.textContent = 'Carregando os looks… tente de novo em instantes.'; return false; }
+    return true;
+  }
+
   function finalizarWhatsApp() {
+    if (!podeFinalizar()) return;
     var url = CFG.whatsappUrl && CFG.whatsappUrl(resumoPedido());
     if (!url) return;
     statusGaveta.textContent = 'Abrindo o WhatsApp com a sua lista…';
@@ -233,21 +285,25 @@
   }
 
   function finalizarPedido() {
+    if (!podeFinalizar()) return;
     var texto = resumoPedido();
-    var abrir = function (msg) {
-      statusGaveta.textContent = msg;
-      window.open(CFG.directUrl, '_blank', 'noopener,noreferrer');
-    };
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(texto)
-        .then(function () { abrir('Resumo copiado. Cole na conversa do Instagram que acabou de abrir.'); })
-        .catch(function () { abrir('Não foi possível copiar. Conte no Direct o que escolheu.'); });
-    } else {
-      abrir('Conte no Direct as peças e tamanhos que escolheu.');
-    }
+    // Copia e abre no mesmo clique: Safari/iOS bloqueiam janelas abertas depois de uma espera.
+    var copia = (navigator.clipboard && window.isSecureContext) ? navigator.clipboard.writeText(texto) : Promise.reject();
+    window.open(CFG.directUrl, '_blank', 'noopener,noreferrer');
+    copia.then(function () { statusGaveta.textContent = 'Lista copiada. Cole na conversa do Instagram que abriu.'; },
+               function () { statusGaveta.textContent = 'Conte no Direct as peças e tamanhos que escolheu.'; });
   }
 
   /* ---------- interface comum ---------- */
+  function fecharMenu(devolverFoco) {
+    var botao = $('.menu-botao'), nav = $('.nav');
+    if (!botao || !nav || !nav.classList.contains('aberto')) return;
+    nav.classList.remove('aberto');
+    botao.setAttribute('aria-expanded', 'false');
+    botao.textContent = 'Menu';
+    if (devolverFoco) botao.focus();
+  }
+
   function iniciarMenu() {
     var botao = $('.menu-botao'), nav = $('.nav');
     if (!botao || !nav) return;
@@ -318,15 +374,13 @@
     var params = new URLSearchParams(location.search);
     var atual = categorias.indexOf(params.get('categoria')) !== -1 ? params.get('categoria') : 'Todas';
 
-    function desenharChips() {
-      chips.replaceChildren.apply(chips, ['Todas'].concat(categorias).map(function (c) {
-        return el('button', { type: 'button', class: 'chip', 'aria-pressed': String(c === atual), text: c,
-          onclick: function () { atual = c; atualizar(); } });
-      }));
-    }
+    chips.replaceChildren.apply(chips, ['Todas'].concat(categorias).map(function (c) {
+      return el('button', { type: 'button', class: 'chip', 'data-categoria': c, text: c,
+        onclick: function () { atual = c; atualizar(); } });
+    }));
 
     function atualizar() {
-      desenharChips();
+      $$('.chip', chips).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-categoria') === atual)); });
       var lista = produtos.filter(function (p) { return atual === 'Todas' || p.categoria === atual; });
       if (ordem.value === 'az') lista = lista.slice().sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
       if (ordem.value === 'novos') lista = lista.slice().sort(function (a, b) { return (b.novidade ? 1 : 0) - (a.novidade ? 1 : 0); });
@@ -352,13 +406,25 @@
       document.title = 'Peça não encontrada | Divine Essence';
       alvo.replaceChildren(el('div', { class: 'vazio' },
         el('p', { class: 'titulo-m', text: 'Não encontramos esta peça.' }),
-        el('p', null, el('a', { class: 'link-sublinhado', href: 'colecao.html', text: 'Voltar para a coleção' }))));
+        el('p', null, el('a', { class: 'link-sublinhado', href: BASE + 'colecao.html', text: 'Ver todos os looks' }))));
+      var robots = el('meta', { name: 'robots', content: 'noindex' });
+      document.head.appendChild(robots);
       return;
     }
 
     document.title = p.nome + ' | Divine Essence';
     var desc = $('meta[name="description"]');
     if (desc && p.descricao) desc.setAttribute('content', p.descricao.slice(0, 155));
+    // Cada look com endereço, título e imagem próprios para buscadores e compartilhamento.
+    var enderecoLook = new URL(urlProduto(p), location.href).href;
+    var meta = {
+      'link[rel="canonical"]': ['href', enderecoLook],
+      'meta[property="og:url"]': ['content', enderecoLook],
+      'meta[property="og:title"]': ['content', document.title],
+      'meta[property="og:description"]': ['content', (p.descricao || '').slice(0, 155)],
+      'meta[property="og:image"]': ['content', new URL(srcFoto(p.fotos[0]), location.href).href]
+    };
+    Object.keys(meta).forEach(function (sel) { var n = $(sel); if (n) n.setAttribute(meta[sel][0], meta[sel][1]); });
     $('#migalha-atual').textContent = p.nome;
 
     var erro = el('p', { class: 'mensagem-erro', role: 'alert' });
@@ -416,14 +482,14 @@
     revelar(document);
     atualizarSacola();
 
-    var precisaCatalogo = $('#novidades') || $('#colecao') || $('#produto');
-    if (!precisaCatalogo) return;
-    carregarProdutos().then(function () {
+    catalogo = carregarProdutos();
+    catalogo.then(function () {
       atualizarSacola();
       paginaInicio();
       paginaColecao();
       paginaProduto();
     }).catch(function () {
+      catalogoFalhou = true;
       ['#novidades', '#colecao', '#produto'].forEach(function (s) {
         var n = $(s);
         if (n) mensagemErro(n, 'Não foi possível carregar as peças agora. Tente atualizar a página.');
