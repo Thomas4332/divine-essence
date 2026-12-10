@@ -332,6 +332,7 @@
       var aberto = nav.classList.toggle('aberto');
       botao.setAttribute('aria-expanded', String(aberto));
       botao.textContent = aberto ? 'Fechar' : 'Menu';
+      if (aberto) { var primeiro = nav.querySelector('a'); if (primeiro) primeiro.focus(); }
     });
   }
 
