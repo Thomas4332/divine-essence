@@ -419,3 +419,30 @@ body.sacola-aberta { overflow: hidden; }
   .produto__galeria .arte, .produto__galeria .arte:first-child { flex: 0 0 86%; scroll-snap-align: center; aspect-ratio: 3 / 4; }
   .produto__galeria--unica .arte { flex-basis: 100%; }
 }
+
+
+/* Faixa e bloco editorial da prévia do Kiro, adaptados à vitrine existente. */
+.hero__texto { padding-block-start: clamp(0rem, 2svh, 1.25rem); }
+.faixa-kiro { overflow: hidden; background: #743e49; color: #fff6ee; padding-block: .78rem; }
+.faixa-kiro__trilho { display: flex; width: max-content; }
+.faixa-kiro__grupo { display: flex; flex-shrink: 0; align-items: center; justify-content: space-around; min-width: 100vw; }
+.faixa-kiro__grupo span { flex-shrink: 0; margin-inline: clamp(.65rem, 2.4vw, 1.7rem); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; }
+.faixa-kiro__grupo span::before { content: '✦'; color: #f1d79c; margin-inline-end: .85rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .faixa-kiro__trilho { animation: faixa-kiro-rolar 26s linear infinite; }
+  .faixa-kiro:hover .faixa-kiro__trilho { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faixa-kiro__grupo:last-child { display: none; }
+  .faixa-kiro__trilho { width: 100%; justify-content: center; }
+  .faixa-kiro__grupo { min-width: 0; flex-wrap: wrap; row-gap: .5rem; }
+}
+@media (max-width: 768px) { .hero__texto { padding-block-start: 0; } }
+@keyframes faixa-kiro-rolar { to { transform: translateX(-50%); } }
+.manifesto--kiro { color: #fff8f2; background: radial-gradient(ellipse at 85% 100%, #88515c 0 35%, transparent 35.25%), #743e49; }
+.manifesto--kiro .titulo-l, .manifesto--kiro .texto { color: inherit; }
+.manifesto--kiro .titulo-l em, .manifesto__legenda { color: #f1d79c; }
+.manifesto__legenda { margin: 0 0 1.25rem; font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; }
+.manifesto--kiro .botao { background: #f1d79c; color: #382029; border-color: #f1d79c; }
+.manifesto--kiro .botao:hover { background: #fff3cf; border-color: #fff3cf; }
+.manifesto--kiro .botao:focus-visible { outline-color: #fff3cf; }
