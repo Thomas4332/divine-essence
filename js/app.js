@@ -716,9 +716,28 @@
     document.body.appendChild(bloco);
   }
 
+  /* O destaque toca uma vez ao entrar na tela; as fichas continuam sob comando. */
+  function prepararProvadorAutomatico() {
+    var video = $('[data-provador-auto]');
+    if (!video || !('IntersectionObserver' in window)) return;
+    var movimentoReduzido = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (movimentoReduzido.matches) return;
+    var observador = new IntersectionObserver(function (entradas) {
+      if (!entradas.some(function (entrada) { return entrada.isIntersecting && entrada.intersectionRatio >= 0.35; })) return;
+      observador.disconnect();
+      if (movimentoReduzido.matches || !video.paused || video.currentTime > 0) return;
+      video.muted = true;
+      var reproducao = video.play();
+      if (reproducao && reproducao.catch) reproducao.catch(function () { /* controles continuam disponíveis */ });
+    }, { threshold: 0.35 });
+    video.addEventListener('play', function () { observador.disconnect(); }, { once: true });
+    observador.observe(video);
+  }
+
   /* ---------- início ---------- */
   function iniciar() {
     montarGaveta();
+    prepararProvadorAutomatico();
     montarAtendimento();
     iniciarMenu();
     preencherLinksInstagram();
