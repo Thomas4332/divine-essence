@@ -96,6 +96,20 @@
     }).join(' · ') : '';
   }
 
+  function tamanhosDaPeca(p) {
+    if (!p || !Array.isArray(p.tamanhos) || p.tamanhos.length === 0 ||
+        p.tamanhos.length > TAMANHOS.length) return [];
+    var vistos = new Set();
+    return p.tamanhos.every(function (op) {
+      if (!op || TAMANHOS.indexOf(op.tamanho) === -1 || vistos.has(op.tamanho) ||
+          (op.cor !== undefined && (typeof op.cor !== 'string' || !op.cor.trim() || op.cor.length > 35))) return false;
+      vistos.add(op.tamanho);
+      return true;
+    }) ? p.tamanhos : [];
+  }
+
+  function rotuloTamanho(op) { return op.tamanho + (op.cor ? ' · ' + op.cor : ''); }
+
   /* ---------- catálogo ---------- */
   function produtoValido(p) {
     return p && typeof p.id === 'string' && /^[a-z0-9-]{1,60}$/.test(p.id) &&
@@ -119,6 +133,7 @@
 
   function cartao(p) {
     var preco = textoPreco(p);
+    var tamanhosInformados = tamanhosDaPeca(p);
     var midia = el('div', { class: 'cartao__midia' }, arte(p, 0, { decorativa: true }));
     // Segunda foto aparece ao passar o mouse (o CSS a esconde em telas de toque).
     if (p.fotos.length > 1) {
@@ -132,7 +147,8 @@
         el('div', { class: 'cartao__info' },
           el('h3', { class: 'cartao__nome', text: p.nome }),
           el('p', { class: 'cartao__meta', text: p.categoria + (p.marca ? ' · ' + p.marca : '') }),
-          preco ? el('p', { class: 'cartao__preco', text: preco }) : null)));
+          preco ? el('p', { class: 'cartao__preco', text: preco }) : null,
+          tamanhosInformados.length ? el('p', { class: 'cartao__tamanhos', text: (tamanhosInformados.length === 1 ? 'Tamanho: ' : 'Tamanhos: ') + tamanhosInformados.map(rotuloTamanho).join(' / ') }) : null)));
   }
 
   function mensagemErro(alvo, texto) {
@@ -497,10 +513,12 @@
 
     var erro = el('p', { class: 'mensagem-erro', role: 'alert' });
     var tamanhos = el('div', { class: 'tamanhos' });
-    TAMANHOS.forEach(function (t, i) {
-      var idCampo = 'tam-' + i;
-      tamanhos.appendChild(el('input', { type: 'radio', name: 'tamanho', id: idCampo, value: t }));
-      tamanhos.appendChild(el('label', { for: idCampo, text: t }));
+    var tamanhosInformados = tamanhosDaPeca(p);
+    var opcoes = tamanhosInformados.length ? tamanhosInformados : TAMANHOS.map(function (t) { return { tamanho: t }; });
+    opcoes.forEach(function (op) {
+      var idCampo = 'tam-' + TAMANHOS.indexOf(op.tamanho);
+      tamanhos.appendChild(el('input', { type: 'radio', name: 'tamanho', id: idCampo, value: op.tamanho }));
+      tamanhos.appendChild(el('label', { for: idCampo, text: rotuloTamanho(op) }));
     });
 
     var form = el('form', { class: 'produto__comprar', novalidate: true },
@@ -540,7 +558,7 @@
         el('h1', { class: 'titulo-l', text: p.nome }),
         el('p', { class: 'produto__meta', text: p.categoria + (p.marca ? ' · ' + p.marca : '') }),
         el('p', { class: 'produto__preco', text: preco || 'Valor e tamanhos sob consulta' }),
-        preco ? el('p', { class: 'produto__consulta', text: 'Tamanhos e disponibilidade sob consulta.' }) : null,
+        preco ? el('p', { class: 'produto__consulta', text: tamanhosInformados.length ? 'Confirme a disponibilidade com a loja.' : 'Tamanhos e disponibilidade sob consulta.' }) : null,
         el('p', { class: 'produto__desc', text: p.descricao || '' }),
         form,
         detalhes));

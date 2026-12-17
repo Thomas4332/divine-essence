@@ -147,6 +147,19 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     d = await abrir(B + 'produto.html?id=look-bege');
     ok('peça antiga segue com valor sob consulta', d.querySelector('.produto__preco').textContent === 'Valor e tamanhos sob consulta');
 
+    d = await abrir(B + 'colecao.html');
+    const tamanhoNoCartao = d.querySelector('a[href$="id=wh-lpeasy-marmore"] .cartao__tamanhos');
+    ok('cartão mostra as duas cores com tamanho', tamanhoNoCartao && tamanhoNoCartao.textContent === 'Tamanhos: P · Mármore / M · Preto');
+    ok('tamanhos só nas oito fichas confirmadas', d.querySelectorAll('#colecao .cartao__tamanhos').length === 8);
+    d = await abrir(B + 'produto.html?id=wh-midi-risca');
+    ok('vestido risca de giz diferencia tamanhos por cor', [...d.querySelectorAll('.tamanhos label')].map(x => x.textContent).join(' | ') === 'M · Azul | G · Marrom');
+    d = await abrir(B + 'produto.html?id=wh-lpeasy-top-short');
+    ok('look LP Easy só permite tamanho P', [...d.querySelectorAll('.tamanhos input')].map(x => x.value).join(' ') === 'P');
+    d = await abrir(B + 'produto.html?id=wh-maio');
+    ok('maiô só permite tamanhos P e M', [...d.querySelectorAll('.tamanhos input')].map(x => x.value).join(' ') === 'P M');
+    d = await abrir(B + 'produto.html?id=look-bege');
+    ok('peças sem grade informada mantêm o seletor anterior', d.querySelectorAll('.tamanhos input').length === 6);
+
     // Complete o look e segunda foto no cartão
     d = await abrir(B + 'produto.html?id=look-bege');
     const rel = [...d.querySelectorAll('.relacionados .cartao')];

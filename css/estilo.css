@@ -496,3 +496,5 @@ body.sacola-aberta { overflow: hidden; }
 /* Valores informados para as peças da nova coleção; sem indicar estoque. */
 .cartao__preco { margin: .4rem 0 0; font-size: .9rem; font-weight: 600; line-height: 1.4; }
 .produto__consulta { margin: .45rem 0 .85rem; font-size: .9rem; }
+
+.cartao__tamanhos { margin: .25rem 0 0; color: var(--tinta-2); font-size: .8rem; line-height: 1.4; }
