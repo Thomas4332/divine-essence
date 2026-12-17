@@ -1,5 +1,90 @@
 [
   {
+    "id": "wh-lpeasy-marmore",
+    "nome": "Vestido LP Easy mármore e preto",
+    "categoria": "Vestidos e saias",
+    "descricao": "Vestido da linha LP Easy nas versões mármore e preto.",
+    "fotos": [
+      "wh-lpeasy-marmore"
+    ],
+    "novidade": true,
+    "marca": "LP Easy"
+  },
+  {
+    "id": "wh-lpeasy-vestido-m",
+    "nome": "Vestido LP Easy",
+    "categoria": "Vestidos e saias",
+    "descricao": "Vestido da linha LP Easy.",
+    "fotos": [
+      "wh-lpeasy-vestido-m"
+    ],
+    "novidade": true,
+    "marca": "LP Easy"
+  },
+  {
+    "id": "wh-lpeasy-top-short",
+    "nome": "Look LP Easy com top e short",
+    "categoria": "Conjuntos",
+    "descricao": "Combinação de top e short da linha LP Easy. Consulte as peças separadamente.",
+    "fotos": [
+      "wh-lpeasy-top-short"
+    ],
+    "novidade": true,
+    "marca": "LP Easy"
+  },
+  {
+    "id": "wh-midi-risca",
+    "nome": "Vestido mídi risca de giz",
+    "categoria": "Vestidos e saias",
+    "descricao": "Vestido mídi nas versões azul e marrom com risca de giz.",
+    "fotos": [
+      "wh-midi-risca"
+    ],
+    "novidade": true
+  },
+  {
+    "id": "wh-mft-vestido",
+    "nome": "Vestido My Favorite Things",
+    "categoria": "Vestidos e saias",
+    "descricao": "Vestido da My Favorite Things.",
+    "fotos": [
+      "wh-mft-vestido"
+    ],
+    "novidade": true,
+    "marca": "My Favorite Things"
+  },
+  {
+    "id": "wh-mft-blusa",
+    "nome": "Blusa sem alça My Favorite Things",
+    "categoria": "Blusas e camisetas",
+    "descricao": "Blusa sem alça da My Favorite Things.",
+    "fotos": [
+      "wh-mft-blusa"
+    ],
+    "novidade": true,
+    "marca": "My Favorite Things"
+  },
+  {
+    "id": "wh-maria-blusa",
+    "nome": "Blusa sem alça Maria Alicia",
+    "categoria": "Blusas e camisetas",
+    "descricao": "Blusa sem alça Maria Alicia.",
+    "fotos": [
+      "wh-maria-blusa"
+    ],
+    "novidade": true
+  },
+  {
+    "id": "wh-maio",
+    "nome": "Maiô",
+    "categoria": "Moda praia",
+    "descricao": "Maiô da coleção de moda praia da Divine Essence.",
+    "fotos": [
+      "wh-maio"
+    ],
+    "novidade": true
+  },
+  {
     "id": "blusa-escura-jeans",
     "nome": "Blusa escura com jeans",
     "categoria": "Jeans e shorts",
