@@ -529,15 +529,26 @@
       tamanhos.appendChild(el('label', { for: idCampo, text: rotuloTamanho(op) }));
     });
 
+    var textoContato = 'Olá, Divine Essence! Vi no site o look “' + p.nome + '”' +
+      (p.post ? ' (' + urlPost(p) + ')' : '') + '.';
+    var contatoPeca = el('a', { class: 'botao botao--claro',
+      'data-whatsapp': textoContato + (preco ? ' Podem me informar os tamanhos e a disponibilidade?' : ' Podem me informar tamanhos disponíveis e valor?'),
+      href: '#', text: 'Perguntar no WhatsApp' });
     var form = el('form', { class: 'produto__comprar', novalidate: true },
       el('fieldset', { class: 'campo' }, el('legend', { text: 'Tamanho desejado' }), tamanhos, erro),
       el('button', { class: 'botao', type: 'submit', text: 'Adicionar à seleção' }),
       el('div', { class: 'produto__contatos' },
         el('a', { class: 'botao botao--claro', 'data-instagram': 'direct', href: CFG.directUrl, text: 'Perguntar no Direct' }),
-        el('a', { class: 'botao botao--claro', 'data-whatsapp': 'Olá, Divine Essence! Vi no site o look "' + p.nome + '"' + (p.post ? ' (' + urlPost(p) + ')' : '') + (preco ? '. Podem me informar os tamanhos e a disponibilidade?' : '. Podem me informar tamanhos disponíveis e valor?'), href: '#', text: 'Perguntar no WhatsApp' })));
+        contatoPeca));
 
     tamanhos.addEventListener('change', function (e) {
-      contextualizarAtendimento(p, e.target.value);
+      var escolhido = opcoes.find(function (op) { return op.tamanho === e.target.value; });
+      if (!escolhido) return;
+      contextualizarAtendimento(p, escolhido.tamanho);
+      var mensagem = textoContato + ' Tamanho selecionado: ' + rotuloTamanho(escolhido) + '. Podem confirmar a disponibilidade?';
+      contatoPeca.dataset.whatsapp = mensagem;
+      var destino = CFG.whatsappUrl && CFG.whatsappUrl(mensagem);
+      if (destino) contatoPeca.href = destino;
     });
     form.addEventListener('submit', function (e) {
       e.preventDefault();

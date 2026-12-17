@@ -54,6 +54,9 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
       return policy.includes((i === 0 || i === 2) ? "media-src 'self'" : "media-src 'none'");
     }));
 
+    ok('atalho da capa aponta ao provador sem sair da loja',
+      d.querySelector('.hero a[href="#provador"]').textContent === 'Ver o provador' && !!d.getElementById('provador'));
+
     ok('hero visível sem esperar animação', !d.querySelector('.hero__texto').classList.contains('revela'));
     ok('novidades com 4 looks', d.querySelectorAll('#novidades .cartao').length === 4);
     ok('novidades misturam vitrine e marcas', [...d.querySelectorAll('#novidades .cartao__meta')].some(m => /Lança Perfume|My Favorite Things/.test(m.textContent)));
@@ -293,6 +296,11 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     abrirAtendimento(d);
     ok('WhatsApp preserva pergunta, tamanho e cor', contato().searchParams.get('text').includes('M · Azul') &&
       contato().searchParams.get('text').includes('Minha pergunta: Quais os tamanhos?'));
+
+    const direto = () => new URL(d.querySelector('.produto__contatos a[data-whatsapp]').href).searchParams.get('text');
+    ok('WhatsApp da ficha inclui a escolha azul', direto().includes('Vestido mídi') && direto().includes('M · Azul'));
+    d.querySelector('label[for=tam-3]').click();
+    ok('WhatsApp da ficha troca o rascunho para G e marrom', direto().includes('G · Marrom') && !direto().includes('M · Azul'));
 
     // 404 com caminhos absolutos e catálogo
     d.defaultView.localStorage.setItem('divine_sacola', JSON.stringify([{ id: 'look-bege', tamanho: 'M', qtd: 1 }]));
