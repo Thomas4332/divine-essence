@@ -30,6 +30,7 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
   try {
     const B = '/divine-essence/';
     // limpa a seleção
+    const fonteCatalogo = await (await fetch(B + 'data/produtos.json')).json();
     let d = await abrir(B + 'index.html');
     d.defaultView.localStorage.removeItem('divine_sacola');
     ok('classe js no <html>', d.documentElement.classList.contains('js'));
@@ -118,21 +119,21 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     d = await abrir(B + 'colecao.html');
     const chip = [...d.querySelectorAll('.chip')].find(b => b.textContent === 'Conjuntos');
     chip.focus(); chip.click();
-    ok('filtro: 2 looks em Conjuntos', d.querySelectorAll('#colecao .cartao').length === 2);
+    ok('filtro: mostra só os looks em Conjuntos', d.querySelectorAll('#colecao .cartao').length === fonteCatalogo.filter(p => p.categoria === 'Conjuntos').length);
     ok('filtro: foco continua no botão', d.activeElement === chip);
     ok('filtro: aria-pressed', chip.getAttribute('aria-pressed') === 'true');
     ok('filtro: URL atualizada', d.defaultView.location.search.includes('categoria=Conjuntos'));
 
     // marcas da casa
     d = await abrir(B + 'colecao.html?marca=My%20Favorite%20Things');
-    ok('filtro de marca pela URL', d.getElementById('marca').value === 'My Favorite Things' && d.querySelectorAll('#colecao .cartao').length === 2, d.querySelectorAll('#colecao .cartao').length);
+    ok('filtro de marca pela URL', d.getElementById('marca').value === 'My Favorite Things' && d.querySelectorAll('#colecao .cartao').length === fonteCatalogo.filter(p => p.marca === 'My Favorite Things').length, d.querySelectorAll('#colecao .cartao').length);
     d.getElementById('marca').value = 'Shoulder'; d.getElementById('marca').dispatchEvent(new d.defaultView.Event('change'));
     ok('marca sem peças: mensagem com Direct', d.querySelector('#colecao .vazio a[href*="ig.me"]') !== null);
     d = await abrir(B + 'colecao.html?categoria=Conjuntos&marca=Lan%C3%A7a%20Perfume');
     ok('filtro combinado vazio: mensagem certa', d.querySelector('#colecao .vazio').textContent.includes('Nenhuma peça de Lança Perfume em Conjuntos'));
     ok('Limpar filtros visível com filtro ativo', !d.getElementById('limpar-filtros').hidden);
     d.getElementById('limpar-filtros').click();
-    ok('Limpar filtros mostra todas as peças', d.querySelectorAll('#colecao .cartao').length === 11 && d.getElementById('limpar-filtros').hidden, d.querySelectorAll('#colecao .cartao').length);
+    ok('Limpar filtros mostra todas as peças', d.querySelectorAll('#colecao .cartao').length === fonteCatalogo.length && d.getElementById('limpar-filtros').hidden, d.querySelectorAll('#colecao .cartao').length);
     d = await abrir(B + 'produto.html?id=vestido-midi-renda');
     ok('peça de marca: crédito e loja oficial', d.querySelector('.produto__credito') && d.querySelector('.produto__credito a').href.startsWith('https://www.myfavorite.com.br/'));
     ok('peça de marca: 2 fotos', d.querySelectorAll('.produto__galeria img').length === 2);
