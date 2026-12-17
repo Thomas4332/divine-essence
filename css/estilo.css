@@ -556,3 +556,22 @@ body.sacola-aberta { overflow: hidden; }
   display: block; width: 100%; max-width: 38rem; height: auto;
   border-radius: 1rem; background: var(--vinho);
 }
+
+.atendimento__atalho { gap: .5rem; padding-block: .35rem; padding-inline: .35rem .9rem; }
+.atendimento__logo { display: block; flex: 0 0 32px; border-radius: 50%; }
+.atendimento__titulo { flex: 1; }
+.atendimento__form { margin: .8rem 0; font-size: .83rem; }
+.atendimento__form label { display: block; font-weight: 700; margin-bottom: .35rem; }
+.atendimento__entrada { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem; }
+.atendimento__entrada input, .atendimento__entrada button {
+  min-width: 0; min-height: 44px; padding: .4rem .55rem; border: 1px solid var(--linha-forte);
+  border-radius: .4rem;
+}
+.atendimento__entrada input { width: 100%; background: var(--papel); font-size: 1rem; }
+.atendimento__entrada button { background: var(--vinho); color: #fff; font-weight: 700; }
+#atendimento-privacidade { margin: .35rem 0 0; color: var(--tinta-2); }
+.atendimento__resposta:empty { margin: 0; padding: 0; }
+.atendimento__resposta:not(:empty) {
+  margin: 0 0 .65rem; padding: .6rem .7rem; background: var(--marfim);
+  border-radius: .4rem; font-size: .86rem; overflow-wrap: anywhere;
+}

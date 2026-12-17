@@ -79,6 +79,20 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
       painel().querySelector('details').textContent.includes('confirma a disponibilidade'));
     ok('atendimento geral usa o número da loja', contato().href.startsWith('https://wa.me/5583993433652?') &&
       contato().searchParams.get('text').includes('gostaria de atendimento'));
+    const perguntar = texto => {
+      painel().querySelector('input').value = texto;
+      painel().querySelector('form').requestSubmit();
+      return painel().querySelector('[role=status]').textContent;
+    };
+    ok('assistente usa a logo oficial no atalho e no painel',
+      atalho.querySelector('img').src.endsWith('/img/logo.jpg') && painel().querySelector('img').src.endsWith('/img/logo.jpg'));
+    ok('pergunta digitada sobre frete recebe resposta local',
+      perguntar('Vocês entregam em Recife?').includes('todo o Brasil') && !painel().hidden);
+    ok('pergunta sem resposta pode seguir no WhatsApp com texto', perguntar('Tem provador na loja?').includes('Não encontrei') &&
+      contato().searchParams.get('text').includes('Minha pergunta: Tem provador na loja?'));
+    ok('assistente não inclui número de documento na conversa',
+      perguntar('Meu CPF é 000.111.222-33').includes('Retire números') && !contato().searchParams.get('text').includes('000.111'));
+
     tecla(d, 'Escape');
     ok('Escape fecha o atendimento e restaura o foco', painel().hidden && d.activeElement === atalho);
 
@@ -269,6 +283,16 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     }
     d = await abrir(B + 'produto.html?id=look-bege');
     ok('ficha sem vídeo não mostra provador vazio', !d.querySelector('#provador-da-peca'));
+
+    d = await abrir(B + 'produto.html?id=wh-midi-risca');
+    abrirAtendimento(d);
+    ok('assistente lê o preço publicado na ficha', perguntar('Quanto custa?').includes('200,00'));
+    ok('assistente informa opções sem prometer estoque', perguntar('Quais os tamanhos?').includes('M · Azul') &&
+      painel().querySelector('[role=status]').textContent.includes('Confirme a disponibilidade'));
+    d.querySelector('label[for=tam-2]').click();
+    abrirAtendimento(d);
+    ok('WhatsApp preserva pergunta, tamanho e cor', contato().searchParams.get('text').includes('M · Azul') &&
+      contato().searchParams.get('text').includes('Minha pergunta: Quais os tamanhos?'));
 
     // 404 com caminhos absolutos e catálogo
     d.defaultView.localStorage.setItem('divine_sacola', JSON.stringify([{ id: 'look-bege', tamanho: 'M', qtd: 1 }]));
