@@ -137,6 +137,57 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     ok('peça de marca: crédito e loja oficial', d.querySelector('.produto__credito') && d.querySelector('.produto__credito a').href.startsWith('https://www.myfavorite.com.br/'));
     ok('peça de marca: 2 fotos', d.querySelectorAll('.produto__galeria img').length === 2);
 
+    // Complete o look e segunda foto no cartão
+    d = await abrir(B + 'produto.html?id=look-bege');
+    const rel = [...d.querySelectorAll('.relacionados .cartao')];
+    ok('Complete o look: 4 peças', rel.length === 4, rel.length);
+    ok('Complete o look: sem a própria peça', rel.every(c => !c.querySelector('a').href.endsWith('id=look-bege')));
+    ok('Complete o look: começa pela mesma categoria', rel[0] && rel[0].querySelector('.cartao__meta').textContent.startsWith('Conjuntos'));
+    d = await abrir(B + 'colecao.html');
+    const comAlt = [...d.querySelectorAll('#colecao .cartao')].filter(c => c.querySelector('.cartao__alt img'));
+    const catalogoJson = await (await fetch(B + 'data/produtos.json')).json();
+    const multiFotos = catalogoJson.filter(p => p.fotos.length > 1).length;
+    ok('segunda foto só nos looks com mais de uma foto', comAlt.length > 0 && comAlt.length === multiFotos, comAlt.length + ' de ' + multiFotos);
+    ok('segunda foto escondida de leitores de tela', comAlt.every(c => c.querySelector('.cartao__alt').getAttribute('aria-hidden') === 'true'));
+
+    // Celular (390 px): sem rolagem lateral na coleção e barra fixa na peça
+    f.width = 390;
+    d = await abrir(B + 'colecao.html');
+    ok('coleção no celular sem rolagem lateral', d.documentElement.scrollWidth <= d.documentElement.clientWidth, d.documentElement.scrollWidth + ' > ' + d.documentElement.clientWidth);
+    d = await abrir(B + 'produto.html?id=look-bege');
+    const barra = d.querySelector('.barra-acao');
+    ok('barra fixa no celular existe', !!barra && d.defaultView.getComputedStyle(barra).display === 'flex');
+    ok('barra pede o tamanho primeiro', barra && barra.querySelector('button').textContent === 'Escolher tamanho');
+    d.querySelector('label[for=tam-2]').click();
+    ok('barra mostra o tamanho escolhido', barra && barra.querySelector('button').textContent === 'Adicionar · M');
+    ok('peça no celular sem rolagem lateral', d.documentElement.scrollWidth <= d.documentElement.clientWidth);
+    const principal = d.querySelector('.produto__comprar button[type=submit]');
+    d.documentElement.style.scrollBehavior = 'auto';
+    // Os avisos de visibilidade podem atrasar quando a aba está em segundo plano: espera até 2 s.
+    const ate = async cond => { for (let i = 0; i < 20 && !cond(); i++) await espera(100); return cond(); };
+    principal.scrollIntoView({ block: 'center' });
+    ok('barra some com o botão principal à vista', await ate(() => !barra.classList.contains('visivel')));
+    d.defaultView.scrollTo(0, d.documentElement.scrollHeight);
+    ok('barra aparece quando o botão principal sai da tela', await ate(() => barra.classList.contains('visivel')));
+    ok('espaço reservado para o foco não ficar atrás da barra', d.defaultView.getComputedStyle(d.documentElement).scrollPaddingBottom !== 'auto');
+    barra.querySelector('button').click(); await espera(150);
+    ok('barra adiciona à seleção', d.body.classList.contains('sacola-aberta') && d.querySelector('[data-contador]').textContent === '1');
+    tecla(d, 'Escape'); await espera(100);
+    d.defaultView.localStorage.removeItem('divine_sacola');
+    d = await abrir(B + 'produto.html?id=look-bege');
+    d.documentElement.style.scrollBehavior = 'auto';
+    d.defaultView.scrollTo(0, d.documentElement.scrollHeight); await espera(400);
+    d.querySelector('.barra-acao button').click(); await espera(150);
+    ok('barra sem tamanho leva o foco à escolha do tamanho', d.activeElement && d.activeElement.name === 'tamanho');
+    for (const largura of [320, 360]) {
+      f.width = largura;
+      d = await abrir(B + 'colecao.html?marca=My%20Favorite%20Things');
+      ok('coleção em ' + largura + ' px sem rolagem lateral', d.documentElement.scrollWidth <= d.documentElement.clientWidth, d.documentElement.scrollWidth);
+    }
+    f.width = 1200;
+    d = await abrir(B + 'produto.html?id=look-bege');
+    ok('barra fixa escondida no computador', d.defaultView.getComputedStyle(d.querySelector('.barra-acao')).display === 'none');
+
     // 404 com caminhos absolutos e catálogo
     d.defaultView.localStorage.setItem('divine_sacola', JSON.stringify([{ id: 'look-bege', tamanho: 'M', qtd: 1 }]));
     d = await abrir(B + '404.html');
