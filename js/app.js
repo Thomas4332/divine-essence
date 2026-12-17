@@ -84,6 +84,18 @@
 
   function urlProduto(p) { return BASE + 'produto.html?id=' + encodeURIComponent(p.id); }
 
+  var moedaBR = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+  function textoPreco(p) {
+    if (!p || !Array.isArray(p.precos) || !p.precos.length || p.precos.length > 2) return '';
+    return p.precos.every(function (item) {
+      return item && Number.isSafeInteger(item.centavos) && item.centavos > 0 && item.centavos < 1000000 &&
+        (p.precos.length === 1 ? item.rotulo === undefined : ['Top', 'Short'].indexOf(item.rotulo) !== -1);
+    }) ? p.precos.map(function (item) {
+      return (item.rotulo ? item.rotulo + ' ' : '') + moedaBR.format(item.centavos / 100);
+    }).join(' · ') : '';
+  }
+
   /* ---------- catálogo ---------- */
   function produtoValido(p) {
     return p && typeof p.id === 'string' && /^[a-z0-9-]{1,60}$/.test(p.id) &&
@@ -106,6 +118,7 @@
   }
 
   function cartao(p) {
+    var preco = textoPreco(p);
     var midia = el('div', { class: 'cartao__midia' }, arte(p, 0, { decorativa: true }));
     // Segunda foto aparece ao passar o mouse (o CSS a esconde em telas de toque).
     if (p.fotos.length > 1) {
@@ -118,7 +131,8 @@
         midia,
         el('div', { class: 'cartao__info' },
           el('h3', { class: 'cartao__nome', text: p.nome }),
-          el('p', { class: 'cartao__meta', text: p.categoria + (p.marca ? ' · ' + p.marca : '') }))));
+          el('p', { class: 'cartao__meta', text: p.categoria + (p.marca ? ' · ' + p.marca : '') }),
+          preco ? el('p', { class: 'cartao__preco', text: preco }) : null)));
   }
 
   function mensagemErro(alvo, texto) {
@@ -465,6 +479,7 @@
       return;
     }
 
+    var preco = textoPreco(p);
     document.title = p.nome + ' | Divine Essence';
     var desc = $('meta[name="description"]');
     if (desc && p.descricao) desc.setAttribute('content', p.descricao.slice(0, 155));
@@ -493,7 +508,7 @@
       el('button', { class: 'botao', type: 'submit', text: 'Adicionar à seleção' }),
       el('div', { class: 'produto__contatos' },
         el('a', { class: 'botao botao--claro', 'data-instagram': 'direct', href: CFG.directUrl, text: 'Perguntar no Direct' }),
-        el('a', { class: 'botao botao--claro', 'data-whatsapp': 'Olá, Divine Essence! Vi no site o look "' + p.nome + '"' + (p.post ? ' (' + urlPost(p) + ')' : '') + '. Podem me informar tamanhos disponíveis e valor?', href: '#', text: 'Perguntar no WhatsApp' })));
+        el('a', { class: 'botao botao--claro', 'data-whatsapp': 'Olá, Divine Essence! Vi no site o look "' + p.nome + '"' + (p.post ? ' (' + urlPost(p) + ')' : '') + (preco ? '. Podem me informar os tamanhos e a disponibilidade?' : '. Podem me informar tamanhos disponíveis e valor?'), href: '#', text: 'Perguntar no WhatsApp' })));
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -524,7 +539,8 @@
       el('div', { class: 'produto__info' },
         el('h1', { class: 'titulo-l', text: p.nome }),
         el('p', { class: 'produto__meta', text: p.categoria + (p.marca ? ' · ' + p.marca : '') }),
-        el('p', { class: 'produto__preco', text: 'Valor e tamanhos sob consulta' }),
+        el('p', { class: 'produto__preco', text: preco || 'Valor e tamanhos sob consulta' }),
+        preco ? el('p', { class: 'produto__consulta', text: 'Tamanhos e disponibilidade sob consulta.' }) : null,
         el('p', { class: 'produto__desc', text: p.descricao || '' }),
         form,
         detalhes));
