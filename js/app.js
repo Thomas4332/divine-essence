@@ -502,7 +502,7 @@
       return;
     }
 
-    contextualizarAtendimento(p.nome);
+    contextualizarAtendimento(p);
     var preco = textoPreco(p);
     document.title = p.nome + ' | Divine Essence';
     var desc = $('meta[name="description"]');
@@ -537,7 +537,7 @@
         el('a', { class: 'botao botao--claro', 'data-whatsapp': 'Olá, Divine Essence! Vi no site o look "' + p.nome + '"' + (p.post ? ' (' + urlPost(p) + ')' : '') + (preco ? '. Podem me informar os tamanhos e a disponibilidade?' : '. Podem me informar tamanhos disponíveis e valor?'), href: '#', text: 'Perguntar no WhatsApp' })));
 
     tamanhos.addEventListener('change', function (e) {
-      contextualizarAtendimento(p.nome, e.target.value);
+      contextualizarAtendimento(p, e.target.value);
     });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -663,26 +663,93 @@
 
   /* ---------- Atendimento por WhatsApp ---------- */
   var contextualizarAtendimento = function () {};
+  function respostaDivine(pergunta, p) {
+    var chave = pergunta.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    var valor = textoPreco(p);
+    var tamanhos = tamanhosDaPeca(p);
+    var respostas = [];
+    if (/\b(frete|cep|entrega\w*|envi\w*|prazo\w*|correios)\b/.test(chave)) {
+      respostas.push('Enviamos para todo o Brasil. A equipe confirma o valor e o prazo do frete pelo WhatsApp.');
+    }
+    if (/\b(tamanho\w*|numeracao|medida\w*|estoque|disponi\w*|cor|cores)\b/.test(chave)) {
+      respostas.push(tamanhos.length ? 'Tamanhos listados: ' + tamanhos.map(rotuloTamanho).join(', ') + '. Confirme a disponibilidade com a loja.' :
+        'A loja confirma tamanhos, cores e disponibilidade pelo WhatsApp.');
+    }
+    if (!/\b(frete|entrega\w*|envio)\b/.test(chave) && /\b(preco\w*|valor\w*|custa\w*|quanto|caro|barato)\b/.test(chave)) {
+      respostas.push(valor ? 'Preço exibido na ficha: ' + valor + '.' : 'Os valores disponíveis aparecem na ficha de cada peça. Se não estiver lá, confirme com a loja.');
+    }
+    if (/\b(troca\w*|devol\w*|reembolso\w*|pagamento\w*|pix|cartao|parcela\w*|desconto\w*)\b/.test(chave)) {
+      respostas.push('A equipe pode confirmar as condições para essa compra pelo WhatsApp.');
+    }
+    if (/\b(endereco|localizacao|sertania|onde fica|retirada|horario\w*|abre|fecha)\b/.test(chave)) {
+      respostas.push('Nossa loja fica em Sertânia (PE). A equipe pode informar o endereço, o horário e as opções de retirada.');
+    }
+    if (respostas.length) return respostas.join(' ');
+    if (/^(oi|ola|bom dia|boa tarde|boa noite)[!. ]*$/.test(chave)) {
+      return 'Olá! Posso ajudar com preço, tamanhos e envio. O que você quer saber?';
+    }
+    return 'Não encontrei uma resposta segura para essa pergunta. Você pode continuar com a equipe no WhatsApp.';
+  }
+
   function montarAtendimento() {
     if (!CFG.whatsappUrl || !CFG.whatsappUrl()) return;
-    var rotulo = 'WhatsApp';
     var acao = el('a', { class: 'botao', target: '_blank', rel: 'noopener noreferrer', text: 'Abrir WhatsApp' });
     var contexto = el('p', { class: 'atendimento__contexto', hidden: true });
-    var atualizarContato = function (nome, tamanho) {
-      contexto.textContent = nome ? 'Sobre a peça: ' + nome + (tamanho ? ' · Tamanho ' + tamanho : '') : '';
-      contexto.hidden = !nome;
-      acao.setAttribute('href', CFG.whatsappUrl(nome
-        ? 'Olá, Divine Essence! Vi no site a peça “' + nome + '”.' + (tamanho ? ' Gostaria de consultar o tamanho ' + tamanho + '.' : ' Podem me ajudar?')
-        : 'Olá, Divine Essence! Vim pelo site e gostaria de atendimento.'));
+    var peca = null, tamanhoAtual = '', perguntaAtual = '';
+    var atualizarLink = function () {
+      var texto = peca ? 'Olá, Divine Essence! Vi no site a peça “' + peca.nome + '”.' +
+        (tamanhoAtual ? ' Gostaria de consultar o tamanho ' + tamanhoAtual + '.' : ' Podem me ajudar?') :
+        'Olá, Divine Essence! Vim pelo site e gostaria de atendimento.';
+      if (perguntaAtual) texto += '\nMinha pergunta: ' + perguntaAtual;
+      acao.href = CFG.whatsappUrl(texto);
+      acao.textContent = perguntaAtual ? 'Continuar no WhatsApp com a pergunta' : 'Abrir WhatsApp';
     };
-    contextualizarAtendimento = atualizarContato;
-    atualizarContato('');
-
+    contextualizarAtendimento = function (p, tamanho) {
+      peca = p;
+      var opcao = tamanhosDaPeca(p).find(function (op) { return op.tamanho === tamanho; });
+      tamanhoAtual = opcao ? rotuloTamanho(opcao) : (tamanho || '');
+      contexto.textContent = 'Sobre a peça: ' + p.nome + (tamanhoAtual ? ' · Tamanho ' + tamanhoAtual : '');
+      contexto.hidden = false;
+      atualizarLink();
+    };
+    atualizarLink();
+    var logo = function (classe) {
+      return el('img', { class: classe, src: BASE + 'img/logo.jpg', alt: '', width: 32, height: 32 });
+    };
     var titulo = el('h2', { id: 'atendimento-titulo', class: 'atendimento__titulo', tabindex: '-1', text: 'Como podemos ajudar?' });
     var fechar = el('button', { class: 'atendimento__fechar', type: 'button', 'aria-label': 'Fechar atendimento' }, iconeFechar());
+    var campo = el('input', { id: 'atendimento-pergunta', type: 'text', maxlength: 200, required: true,
+      autocomplete: 'off', placeholder: 'Ex.: Quanto custa?', 'aria-describedby': 'atendimento-privacidade' });
+    var resposta = el('p', { class: 'atendimento__resposta', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
+    var form = el('form', { class: 'atendimento__form' },
+      el('label', { for: 'atendimento-pergunta', text: 'Pergunte ao assistente' }),
+      el('div', { class: 'atendimento__entrada' }, campo,
+        el('button', { type: 'submit', text: 'Perguntar' })),
+      el('p', { id: 'atendimento-privacidade', text: 'Não informe dados pessoais. A pergunta fica no site até você escolher abrir o WhatsApp.' }));
+    form.addEventListener('submit', function (evento) {
+      evento.preventDefault();
+      var nova = campo.value.trim().replace(/\s+/g, ' ').slice(0, 200);
+      if (!nova) {
+        resposta.textContent = 'Digite uma pergunta para continuar.';
+        campo.focus();
+        return;
+      }
+      // Evita levar ao WhatsApp dados como CPF, telefone completo ou cartão.
+      if (/(?:\d[ .()-]*){11}/.test(nova)) {
+        perguntaAtual = '';
+        atualizarLink();
+        resposta.textContent = 'Retire números de documentos, telefone ou cartão antes de continuar.';
+        campo.focus();
+        return;
+      }
+      perguntaAtual = nova;
+      atualizarLink();
+      resposta.textContent = respostaDivine(nova, peca);
+    });
     var painel = el('section', { id: 'atendimento-painel', class: 'atendimento__painel', 'aria-labelledby': 'atendimento-titulo', hidden: true },
-      el('div', { class: 'atendimento__topo' }, titulo, fechar),
-      el('p', { class: 'atendimento__intro', text: 'Confira as dúvidas frequentes ou fale com a loja.' }), contexto);
+      el('div', { class: 'atendimento__topo' }, logo('atendimento__logo'), titulo, fechar),
+      el('p', { class: 'atendimento__intro', text: 'Assistente da Divine Essence. Tire dúvidas aqui ou fale com a loja pelo WhatsApp.' }),
+      contexto, form, resposta);
     [
       ['Como consultar tamanhos e disponibilidade?', 'Informe o nome da peça e o tamanho que procura. A loja confirma a disponibilidade pelo atendimento.'],
       ['Como consultar o preço?', 'Consulte o valor da peça com a loja. Envie o nome do look pelo WhatsApp.'],
@@ -694,7 +761,7 @@
     painel.appendChild(acao);
 
     var botao = el('button', { class: 'atendimento__atalho', type: 'button', 'aria-label': 'Atendimento pelo WhatsApp',
-      'aria-expanded': 'false', 'aria-controls': 'atendimento-painel', text: rotulo });
+      'aria-expanded': 'false', 'aria-controls': 'atendimento-painel' }, logo('atendimento__logo'), el('span', { text: 'Atendimento' }));
     var bloco = el('div', { id: 'atendimento-whatsapp', class: 'atendimento' }, botao, painel);
     var alternar = function (aberto, restaurarFoco) {
       painel.hidden = !aberto;
