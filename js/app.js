@@ -107,6 +107,11 @@
 
   function cartao(p) {
     var midia = el('div', { class: 'cartao__midia' }, arte(p, 0, { decorativa: true }));
+    // Segunda foto aparece ao passar o mouse (o CSS a esconde em telas de toque).
+    if (p.fotos.length > 1) {
+      midia.appendChild(el('div', { class: 'cartao__alt', 'aria-hidden': 'true' },
+        el('img', { src: srcFoto(p.fotos[1]), alt: '', loading: 'lazy', decoding: 'async', width: '480', height: '640' })));
+    }
     if (p.novidade) midia.appendChild(el('span', { class: 'selo-novo', text: 'Novo' }));
     return el('article', { class: 'cartao' },
       el('a', { href: urlProduto(p) },
@@ -523,7 +528,76 @@
         el('p', { class: 'produto__desc', text: p.descricao || '' }),
         form,
         detalhes));
+    montarRelacionados(p, alvo);
+    montarBarraAcao(p, form);
     preencherLinksInstagram();
+  }
+
+  /* "Complete o look": até 4 peças, primeiro da mesma categoria, depois da mesma marca e as novidades. */
+  function montarRelacionados(p, alvo) {
+    var outros = produtos.filter(function (o) { return o.id !== p.id; });
+    var pontos = function (o) {
+      return (o.categoria === p.categoria ? 4 : 0) + (p.marca && o.marca === p.marca ? 2 : 0) + (o.novidade ? 1 : 0);
+    };
+    var escolhidos = outros
+      .map(function (o, i) { return { o: o, i: i }; })
+      .sort(function (a, b) { return pontos(b.o) - pontos(a.o) || a.i - b.i; })
+      .slice(0, 4)
+      .map(function (x) { return x.o; });
+    if (!escolhidos.length) return;
+    var grade = el('div', { class: 'grade' });
+    grade.replaceChildren.apply(grade, escolhidos.map(cartao));
+    var secao = el('section', { class: 'relacionados', 'aria-labelledby': 't-relacionados' },
+      el('div', { class: 'secao__cabeca' },
+        el('h2', { class: 'titulo-l', id: 't-relacionados' }, 'Complete o ', el('em', { text: 'look' })),
+        el('a', { class: 'link-sublinhado', href: BASE + 'colecao.html?categoria=' + encodeURIComponent(p.categoria), text: 'Mais em ' + p.categoria })),
+      grade);
+    alvo.parentNode.appendChild(secao);
+    revelar(secao);
+  }
+
+  /* Barra fixa no celular (o CSS a esconde no computador): aparece quando o botão principal sai da tela. */
+  function montarBarraAcao(p, form) {
+    var principal = form.querySelector('button[type="submit"]');
+    var botao = el('button', { class: 'botao', type: 'button' });
+    var atualizarTexto = function () {
+      var marcado = form.querySelector('input[name="tamanho"]:checked');
+      botao.textContent = marcado ? 'Adicionar · ' + marcado.value : 'Escolher tamanho';
+    };
+    botao.addEventListener('click', function () {
+      if (form.querySelector('input[name="tamanho"]:checked')) { principal.click(); return; }
+      var campo = form.querySelector('.campo');
+      var suave = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      campo.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'center' });
+      var primeiro = form.querySelector('input[name="tamanho"]');
+      if (primeiro) primeiro.focus({ preventScroll: true });
+    });
+    form.addEventListener('change', atualizarTexto);
+    atualizarTexto();
+    var barra = el('div', { class: 'barra-acao', role: 'region', 'aria-label': 'Ação rápida' },
+      el('p', { class: 'barra-acao__nome', text: p.nome }), botao);
+    document.body.appendChild(barra);
+    document.documentElement.classList.add('com-barra-acao');
+    if (!('IntersectionObserver' in window)) { barra.classList.add('visivel'); return; }
+    // Some só quando o botão principal está inteiro à vista: descontando o cabeçalho fixo e a própria barra.
+    // As margens são medidas de novo ao girar a tela ou mudar o tamanho da fonte.
+    var topo = $('.topo');
+    var vigia = null, espera = null;
+    var vigiar = function () {
+      if (vigia) vigia.disconnect();
+      var margemTopo = topo ? Math.ceil(topo.getBoundingClientRect().height) : 0;
+      var margemBase = Math.ceil(barra.getBoundingClientRect().height) + 16;
+      var aoMudar = function (entradas) {
+        entradas.forEach(function (e) { barra.classList.toggle('visivel', e.intersectionRatio < 0.99); });
+      };
+      var opcoes = { rootMargin: '-' + margemTopo + 'px 0px -' + margemBase + 'px 0px', threshold: [0, 0.5, 0.99, 1] };
+      // Raiz = esta página (também dentro de iframes); navegadores antigos usam a tela inteira.
+      try { vigia = new IntersectionObserver(aoMudar, Object.assign({ root: document }, opcoes)); }
+      catch (e) { vigia = new IntersectionObserver(aoMudar, opcoes); }
+      vigia.observe(principal);
+    };
+    window.addEventListener('resize', function () { clearTimeout(espera); espera = setTimeout(vigiar, 200); });
+    vigiar();
   }
 
   /* ---------- início ---------- */
