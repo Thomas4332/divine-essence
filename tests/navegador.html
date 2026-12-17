@@ -138,6 +138,15 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     ok('peça de marca: crédito e loja oficial', d.querySelector('.produto__credito') && d.querySelector('.produto__credito a').href.startsWith('https://www.myfavorite.com.br/'));
     ok('peça de marca: 2 fotos', d.querySelectorAll('.produto__galeria img').length === 2);
 
+    d = await abrir(B + 'colecao.html');
+    const precoNaVitrine = d.querySelector('a[href$="id=wh-lpeasy-marmore"] .cartao__preco');
+    ok('preço formatado corretamente na vitrine', precoNaVitrine && /R\$\s*557,00/.test(precoNaVitrine.textContent));
+    ok('somente as oito novas fichas têm preço', d.querySelectorAll('#colecao .cartao__preco').length === 8);
+    d = await abrir(B + 'produto.html?id=wh-lpeasy-top-short');
+    ok('top e short têm preços separados', /Top R\$\s*233,00 · Short R\$\s*397,00/.test(d.querySelector('.produto__preco').textContent));
+    d = await abrir(B + 'produto.html?id=look-bege');
+    ok('peça antiga segue com valor sob consulta', d.querySelector('.produto__preco').textContent === 'Valor e tamanhos sob consulta');
+
     // Complete o look e segunda foto no cartão
     d = await abrir(B + 'produto.html?id=look-bege');
     const rel = [...d.querySelectorAll('.relacionados .cartao')];

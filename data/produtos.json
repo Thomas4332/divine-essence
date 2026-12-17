@@ -9,7 +9,12 @@
       "wh-lp-marmore-2"
     ],
     "novidade": true,
-    "marca": "LP Easy"
+    "marca": "LP Easy",
+    "precos": [
+      {
+        "centavos": 55700
+      }
+    ]
   },
   {
     "id": "wh-lpeasy-vestido-m",
@@ -20,7 +25,12 @@
       "wh-lpeasy-vestido-m"
     ],
     "novidade": true,
-    "marca": "LP Easy"
+    "marca": "LP Easy",
+    "precos": [
+      {
+        "centavos": 37300
+      }
+    ]
   },
   {
     "id": "wh-lpeasy-top-short",
@@ -32,7 +42,17 @@
       "wh-lp-top-short-2"
     ],
     "novidade": true,
-    "marca": "LP Easy"
+    "marca": "LP Easy",
+    "precos": [
+      {
+        "rotulo": "Top",
+        "centavos": 23300
+      },
+      {
+        "rotulo": "Short",
+        "centavos": 39700
+      }
+    ]
   },
   {
     "id": "wh-midi-risca",
@@ -42,7 +62,12 @@
     "fotos": [
       "wh-midi-risca"
     ],
-    "novidade": true
+    "novidade": true,
+    "precos": [
+      {
+        "centavos": 20000
+      }
+    ]
   },
   {
     "id": "wh-mft-vestido",
@@ -53,7 +78,12 @@
       "wh-mft-vestido"
     ],
     "novidade": true,
-    "marca": "My Favorite Things"
+    "marca": "My Favorite Things",
+    "precos": [
+      {
+        "centavos": 47700
+      }
+    ]
   },
   {
     "id": "wh-mft-blusa",
@@ -64,7 +94,12 @@
       "wh-mft-blusa"
     ],
     "novidade": true,
-    "marca": "My Favorite Things"
+    "marca": "My Favorite Things",
+    "precos": [
+      {
+        "centavos": 48300
+      }
+    ]
   },
   {
     "id": "wh-maria-blusa",
@@ -74,7 +109,12 @@
     "fotos": [
       "wh-maria-blusa"
     ],
-    "novidade": true
+    "novidade": true,
+    "precos": [
+      {
+        "centavos": 7500
+      }
+    ]
   },
   {
     "id": "wh-maio",
@@ -84,7 +124,12 @@
     "fotos": [
       "wh-maio"
     ],
-    "novidade": true
+    "novidade": true,
+    "precos": [
+      {
+        "centavos": 39700
+      }
+    ]
   },
   {
     "id": "blusa-escura-jeans",
