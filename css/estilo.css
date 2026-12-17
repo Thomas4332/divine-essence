@@ -209,7 +209,7 @@ em, .italico { font-style: italic; }
 
 /* Categorias */
 .categorias {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem clamp(.75rem, 2.5vw, 2rem);
 }
 .categorias a {
