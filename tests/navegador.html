@@ -44,6 +44,16 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     ok('política de referência protege as quatro páginas', htmls.every(html => new DOMParser().parseFromString(html, 'text/html').querySelector('meta[name=referrer]').content === 'no-referrer'));
     ok('WhatsApp aponta ao número da loja e protege a aba', [...d.querySelectorAll('a[data-whatsapp][href]')].every(a => a.href.startsWith('https://wa.me/5583993433652') && a.rel.includes('noopener') && a.rel.includes('noreferrer')));
 
+    const provador = d.querySelector('#provador video');
+    ok('provador reproduz sob comando e sem pré-carregar o MP4', !!provador && provador.controls && provador.playsInline && !provador.autoplay && provador.preload === 'none');
+    ok('provador identifica a simulação com IA e aponta à peça real',
+      !!provador && d.getElementById(provador.getAttribute('aria-describedby')).textContent.includes('IA') &&
+      fonteCatalogo.some(p => d.querySelector('#provador .botao').getAttribute('href') === 'produto.html?id=' + p.id));
+    ok('somente o início e as fichas liberam mídia local', htmls.every((html, i) => {
+      const policy = new DOMParser().parseFromString(html, 'text/html').querySelector('meta[http-equiv="Content-Security-Policy"]').content;
+      return policy.includes((i === 0 || i === 2) ? "media-src 'self'" : "media-src 'none'");
+    }));
+
     ok('hero visível sem esperar animação', !d.querySelector('.hero__texto').classList.contains('revela'));
     ok('novidades com 4 looks', d.querySelectorAll('#novidades .cartao').length === 4);
     ok('novidades misturam vitrine e marcas', [...d.querySelectorAll('#novidades .cartao__meta')].some(m => /Lança Perfume|My Favorite Things/.test(m.textContent)));
@@ -53,8 +63,31 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     ok('botão Fechar com ícone SVG', !!d.querySelector('.gaveta [data-foco="fechar"] svg'));
     ok('fonte Bodoni pedida', !!d.querySelector('link[href*="Bodoni+Moda"]'));
 
+    // O atendimento é não modal e nada sai do site até o visitante tocar no link.
+    const abrirAtendimento = doc => {
+      const botao = doc.querySelector('.atendimento__atalho');
+      botao.click();
+      return botao;
+    };
+    let atalho = abrirAtendimento(d);
+    const painel = () => d.getElementById('atendimento-painel');
+    const contato = () => new URL(painel().querySelector('a').href);
+    ok('atendimento abre com foco e estado acessível', !painel().hidden &&
+      atalho.getAttribute('aria-expanded') === 'true' && d.activeElement.id === 'atendimento-titulo');
+    painel().querySelector('summary').click();
+    ok('FAQ responde sem sair do site', painel().querySelector('details').open &&
+      painel().querySelector('details').textContent.includes('confirma a disponibilidade'));
+    ok('atendimento geral usa o número da loja', contato().href.startsWith('https://wa.me/5583993433652?') &&
+      contato().searchParams.get('text').includes('gostaria de atendimento'));
+    tecla(d, 'Escape');
+    ok('Escape fecha o atendimento e restaura o foco', painel().hidden && d.activeElement === atalho);
+
     // produto
     d = await abrir(B + 'produto.html?id=look-bege');
+    atalho = abrirAtendimento(d);
+    ok('atendimento no produto traz o nome da peça', contato().searchParams.get('text').includes('Look bege de duas peças'));
+    painel().querySelector('.atendimento__fechar').click();
+    ok('botão fechar restaura o foco do atendimento', painel().hidden && d.activeElement === atalho);
     const w = d.defaultView;
     ok('canonical do look', d.querySelector('link[rel=canonical]').href.endsWith('produto.html?id=look-bege'), d.querySelector('link[rel=canonical]').href);
     ok('og:image do look', d.querySelector('meta[property="og:image"]').content.includes('Df7aPPluBQ9'));
@@ -202,9 +235,12 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     ok('barra some com o botão principal à vista', await ate(() => !barra.classList.contains('visivel')));
     d.defaultView.scrollTo(0, d.documentElement.scrollHeight);
     ok('barra aparece quando o botão principal sai da tela', await ate(() => barra.classList.contains('visivel')));
+    const suporte = d.querySelector('.atendimento');
+    ok('atalho WhatsApp não sobrepõe a barra móvel', suporte.getBoundingClientRect().bottom < barra.getBoundingClientRect().top);
     ok('espaço reservado para o foco não ficar atrás da barra', d.defaultView.getComputedStyle(d.documentElement).scrollPaddingBottom !== 'auto');
     barra.querySelector('button').click(); await espera(150);
     ok('barra adiciona à seleção', d.body.classList.contains('sacola-aberta') && d.querySelector('[data-contador]').textContent === '1');
+    ok('atalho WhatsApp não compete com a seleção', d.defaultView.getComputedStyle(suporte).display === 'none');
     tecla(d, 'Escape'); await espera(100);
     d.defaultView.localStorage.removeItem('divine_sacola');
     d = await abrir(B + 'produto.html?id=look-bege');
@@ -220,6 +256,19 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     f.width = 1200;
     d = await abrir(B + 'produto.html?id=look-bege');
     ok('barra fixa escondida no computador', d.defaultView.getComputedStyle(d.querySelector('.barra-acao')).display === 'none');
+
+    for (const [id, clipe] of Object.entries({
+      'wh-midi-risca': 'vestido-midi', 'wh-lpeasy-top-short': 'lp-easy',
+      'wh-mft-vestido': 'mft', 'wh-maria-blusa': 'maria'
+    })) {
+      d = await abrir(B + 'produto.html?id=' + id);
+      const video = d.querySelector('#provador-da-peca video');
+      ok('provador na ficha ' + id, !!video && video.controls && !video.autoplay && video.playsInline &&
+        video.preload === 'none' && video.querySelector('source').src.endsWith('/provador-' + clipe + '.mp4') &&
+        d.querySelector('a[href="#provador-da-peca"]') !== null);
+    }
+    d = await abrir(B + 'produto.html?id=look-bege');
+    ok('ficha sem vídeo não mostra provador vazio', !d.querySelector('#provador-da-peca'));
 
     // 404 com caminhos absolutos e catálogo
     d.defaultView.localStorage.setItem('divine_sacola', JSON.stringify([{ id: 'look-bege', tamanho: 'M', qtd: 1 }]));

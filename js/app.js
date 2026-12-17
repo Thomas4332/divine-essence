@@ -14,6 +14,13 @@
   var CHAVE_SACOLA = 'divine_sacola';
   var MAX_QTD = 10;
   var TAMANHOS = ['PP', 'P', 'M', 'G', 'GG', 'Único'];
+  // Vídeos locais conferidos; nenhum endereço é lido da URL ou do catálogo.
+  var PROVADORES = Object.freeze({
+    'wh-midi-risca': ['vestido-midi', 864, 648],
+    'wh-lpeasy-top-short': ['lp-easy', 960, 548],
+    'wh-mft-vestido': ['mft', 704, 528],
+    'wh-maria-blusa': ['maria', 704, 528]
+  });
   var FOTO_OK = /^[A-Za-z0-9_-]{5,20}$/;
   // Marcas da casa (ordem de exibição) e lojas oficiais aceitas como fonte das fotos autorizadas.
   var MARCAS = ['Lança Perfume', 'LP Easy', 'My Favorite Things', 'Shoulder'];
@@ -495,6 +502,7 @@
       return;
     }
 
+    contextualizarAtendimento(p.nome);
     var preco = textoPreco(p);
     document.title = p.nome + ' | Divine Essence';
     var desc = $('meta[name="description"]');
@@ -528,6 +536,9 @@
         el('a', { class: 'botao botao--claro', 'data-instagram': 'direct', href: CFG.directUrl, text: 'Perguntar no Direct' }),
         el('a', { class: 'botao botao--claro', 'data-whatsapp': 'Olá, Divine Essence! Vi no site o look "' + p.nome + '"' + (p.post ? ' (' + urlPost(p) + ')' : '') + (preco ? '. Podem me informar os tamanhos e a disponibilidade?' : '. Podem me informar tamanhos disponíveis e valor?'), href: '#', text: 'Perguntar no WhatsApp' })));
 
+    tamanhos.addEventListener('change', function (e) {
+      contextualizarAtendimento(p.nome, e.target.value);
+    });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var marcado = form.querySelector('input[name="tamanho"]:checked');
@@ -552,6 +563,7 @@
         el('a', { class: 'link-sublinhado', href: p.fonte, target: '_blank', rel: 'noopener noreferrer', text: 'Ver na loja oficial' })));
     }
 
+    var temProvador = Object.prototype.hasOwnProperty.call(PROVADORES, p.id);
     alvo.replaceChildren(
       galeria,
       el('div', { class: 'produto__info' },
@@ -560,11 +572,26 @@
         el('p', { class: 'produto__preco', text: preco || 'Valor e tamanhos sob consulta' }),
         preco ? el('p', { class: 'produto__consulta', text: tamanhosInformados.length ? 'Confirme a disponibilidade com a loja.' : 'Tamanhos e disponibilidade sob consulta.' }) : null,
         el('p', { class: 'produto__desc', text: p.descricao || '' }),
+        temProvador ? el('p', null,
+          el('a', { class: 'link-sublinhado', href: '#provador-da-peca', text: 'Ver a peça em movimento' })) : null,
         form,
         detalhes));
+    if (temProvador) montarProvadorDaPeca(p, alvo);
     montarRelacionados(p, alvo);
     montarBarraAcao(p, form);
     preencherLinksInstagram();
+  }
+
+  function montarProvadorDaPeca(p, alvo) {
+    var v = PROVADORES[p.id];
+    var src = BASE + 'media/provador-' + v[0] + '.mp4';
+    var secao = el('section', { id: 'provador-da-peca', class: 'produto__provador', 'aria-labelledby': 'titulo-provador-da-peca' },
+      el('h2', { id: 'titulo-provador-da-peca', class: 'titulo-m', text: 'Provador virtual' }),
+      el('p', { id: 'nota-provador-da-peca', class: 'texto', text: 'Simulação gerada por IA. Confira as fotos reais acima para ver a cor e os detalhes da peça.' }),
+      el('video', { controls: true, playsinline: true, preload: 'none', poster: BASE + 'img/provador-' + v[0] + '.jpg',
+          width: v[1], height: v[2], 'aria-labelledby': 'titulo-provador-da-peca', 'aria-describedby': 'nota-provador-da-peca' },
+        el('source', { src: src, type: 'video/mp4' }), el('a', { href: src, text: 'Abrir vídeo da peça' })));
+    alvo.insertAdjacentElement('afterend', secao);
   }
 
   /* "Complete o look": até 4 peças, primeiro da mesma categoria, depois da mesma marca e as novidades. */
@@ -634,9 +661,65 @@
     vigiar();
   }
 
+  /* ---------- Atendimento por WhatsApp ---------- */
+  var contextualizarAtendimento = function () {};
+  function montarAtendimento() {
+    if (!CFG.whatsappUrl || !CFG.whatsappUrl()) return;
+    var rotulo = 'WhatsApp';
+    var acao = el('a', { class: 'botao', target: '_blank', rel: 'noopener noreferrer', text: 'Abrir WhatsApp' });
+    var contexto = el('p', { class: 'atendimento__contexto', hidden: true });
+    var atualizarContato = function (nome, tamanho) {
+      contexto.textContent = nome ? 'Sobre a peça: ' + nome + (tamanho ? ' · Tamanho ' + tamanho : '') : '';
+      contexto.hidden = !nome;
+      acao.setAttribute('href', CFG.whatsappUrl(nome
+        ? 'Olá, Divine Essence! Vi no site a peça “' + nome + '”.' + (tamanho ? ' Gostaria de consultar o tamanho ' + tamanho + '.' : ' Podem me ajudar?')
+        : 'Olá, Divine Essence! Vim pelo site e gostaria de atendimento.'));
+    };
+    contextualizarAtendimento = atualizarContato;
+    atualizarContato('');
+
+    var titulo = el('h2', { id: 'atendimento-titulo', class: 'atendimento__titulo', tabindex: '-1', text: 'Como podemos ajudar?' });
+    var fechar = el('button', { class: 'atendimento__fechar', type: 'button', 'aria-label': 'Fechar atendimento' }, iconeFechar());
+    var painel = el('section', { id: 'atendimento-painel', class: 'atendimento__painel', 'aria-labelledby': 'atendimento-titulo', hidden: true },
+      el('div', { class: 'atendimento__topo' }, titulo, fechar),
+      el('p', { class: 'atendimento__intro', text: 'Confira as dúvidas frequentes ou fale com a loja.' }), contexto);
+    [
+      ['Como consultar tamanhos e disponibilidade?', 'Informe o nome da peça e o tamanho que procura. A loja confirma a disponibilidade pelo atendimento.'],
+      ['Como consultar o preço?', 'Consulte o valor da peça com a loja. Envie o nome do look pelo WhatsApp.'],
+      ['Vocês enviam para outras cidades?', 'Sim! A loja fica em Sertânia (PE) e envia para todo o Brasil. Informe seu CEP à loja para consultar o frete.']
+    ].forEach(function (item) {
+      painel.appendChild(el('details', { class: 'atendimento__duvida', name: 'atendimento-duvidas' },
+        el('summary', { text: item[0] }), el('p', { text: item[1] })));
+    });
+    painel.appendChild(acao);
+
+    var botao = el('button', { class: 'atendimento__atalho', type: 'button', 'aria-label': 'Atendimento pelo WhatsApp',
+      'aria-expanded': 'false', 'aria-controls': 'atendimento-painel', text: rotulo });
+    var bloco = el('div', { id: 'atendimento-whatsapp', class: 'atendimento' }, botao, painel);
+    var alternar = function (aberto, restaurarFoco) {
+      painel.hidden = !aberto;
+      botao.setAttribute('aria-expanded', String(aberto));
+      if (aberto) titulo.focus({ preventScroll: true });
+      else if (restaurarFoco) botao.focus({ preventScroll: true });
+    };
+    botao.addEventListener('click', function () { alternar(painel.hidden, true); });
+    fechar.addEventListener('click', function () { alternar(false, true); });
+    document.addEventListener('keydown', function (evento) {
+      if (evento.key === 'Escape' && !painel.hidden && !document.body.classList.contains('sacola-aberta')) {
+        evento.preventDefault();
+        alternar(false, bloco.contains(document.activeElement));
+      }
+    });
+    document.addEventListener('click', function (evento) {
+      if (!painel.hidden && !bloco.contains(evento.target)) alternar(false, false);
+    });
+    document.body.appendChild(bloco);
+  }
+
   /* ---------- início ---------- */
   function iniciar() {
     montarGaveta();
+    montarAtendimento();
     iniciarMenu();
     preencherLinksInstagram();
     revelar(document);
