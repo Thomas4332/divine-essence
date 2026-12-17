@@ -121,7 +121,7 @@
   }
 
   function carregarProdutos() {
-    return fetch(BASE + 'data/produtos.json', { cache: 'no-cache', credentials: 'same-origin' })
+    return fetch(BASE + 'data/produtos.json', { cache: 'no-cache', credentials: 'omit', redirect: 'error' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (lista) {
         produtos = Array.isArray(lista) ? lista.filter(produtoValido) : [];
