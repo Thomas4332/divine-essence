@@ -34,6 +34,16 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     let d = await abrir(B + 'index.html');
     d.defaultView.localStorage.removeItem('divine_sacola');
     ok('classe js no <html>', d.documentElement.classList.contains('js'));
+    const paginasSeguras = ['index.html', 'colecao.html', 'produto.html', '404.html'];
+    const htmls = await Promise.all(paginasSeguras.map(name => fetch(B + name).then(r => r.text())));
+    ok('política restritiva presente nas quatro páginas', htmls.every(html => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const policy = doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
+      return ["script-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-src 'none'", "worker-src 'none'"].every(rule => policy.includes(rule));
+    }));
+    ok('política de referência protege as quatro páginas', htmls.every(html => new DOMParser().parseFromString(html, 'text/html').querySelector('meta[name=referrer]').content === 'no-referrer'));
+    ok('WhatsApp aponta ao número da loja e protege a aba', [...d.querySelectorAll('a[data-whatsapp][href]')].every(a => a.href.startsWith('https://wa.me/5583993433652') && a.rel.includes('noopener') && a.rel.includes('noreferrer')));
+
     ok('hero visível sem esperar animação', !d.querySelector('.hero__texto').classList.contains('revela'));
     ok('novidades com 4 looks', d.querySelectorAll('#novidades .cartao').length === 4);
     ok('novidades misturam vitrine e marcas', [...d.querySelectorAll('#novidades .cartao__meta')].some(m => /Lança Perfume|My Favorite Things/.test(m.textContent)));
