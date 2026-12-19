@@ -39,7 +39,7 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     ok('política restritiva presente nas quatro páginas', htmls.every(html => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
       const policy = doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
-      return ["script-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-src 'none'", "worker-src 'none'"].every(rule => policy.includes(rule));
+      return ["script-src 'self'", "script-src-attr 'none'", "style-src-attr 'none'", "base-uri 'none'", "form-action 'none'", "frame-src 'none'", "worker-src 'none'"].every(rule => policy.includes(rule));
     }));
     ok('política de referência protege as quatro páginas', htmls.every(html => new DOMParser().parseFromString(html, 'text/html').querySelector('meta[name=referrer]').content === 'no-referrer'));
     ok('WhatsApp aponta ao número da loja e protege a aba', [...d.querySelectorAll('a[data-whatsapp][href]')].every(a => a.href.startsWith('https://wa.me/5583993433652') && a.rel.includes('noopener') && a.rel.includes('noreferrer')));
@@ -146,6 +146,17 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     d.getElementById('finalizar').click();
     ok('Direct aberto no mesmo clique (síncrono)', aberto === 'https://ig.me/m/divineessence.moda', aberto);
     tecla(d, 'Escape');
+
+    // A seleção ignora registros incompletos e persiste apenas os campos do produto.
+    d = await abrir(B + 'index.html', win => win.localStorage.setItem('divine_sacola', JSON.stringify([
+      { id: 'look-bege', tamanho: 'P', qtd: 1, anotacao: 'campo não utilizado' },
+      { id: 'referência antiga', tamanho: 'P', qtd: 1 }
+    ])));
+    d.querySelector('[data-abrir-sacola]').click();
+    ok('seleção ignora identificadores fora do formato do catálogo', d.querySelectorAll('.gaveta .item').length === 1);
+    d.querySelector('[data-foco="mais-0"]').click();
+    ok('seleção só salva identificador, tamanho e quantidade', d.defaultView.localStorage.getItem('divine_sacola') === JSON.stringify([{ id: 'look-bege', tamanho: 'P', qtd: 2 }]));
+    d.defaultView.localStorage.removeItem('divine_sacola');
 
     // localStorage recusado
     d = await abrir(B + 'produto.html?id=vestido-escuro', win => {
