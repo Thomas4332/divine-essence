@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; connect-src 'self' https://davtsrlqopiwrghwiruy.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>Minha conta | Divine Essence</title>
@@ -22,11 +22,11 @@
   <p class="sobrelinha">Área da cliente</p>
   <h1 class="titulo-l">Minha conta</h1>
   <p id="conta-indisponivel">O cadastro por e-mail e Google ainda não está disponível. Você pode continuar navegando e escolher suas peças sem criar uma conta.</p>
-  <p id="conta-intro" hidden>Crie sua conta ou entre pelo e-mail ou pelo Google, conforme as opções abaixo.</p>
+  <p id="conta-intro" hidden>Crie sua conta ou entre com o Google. Você pode continuar navegando sem uma conta.</p>
   <p id="conta-status" role="status" aria-atomic="true"></p>
   <noscript><p>Ative o JavaScript para usar a área da cliente. Você pode continuar navegando sem conta.</p></noscript>
   <section id="conta-acesso" aria-label="Opções de acesso" hidden>
-    <form id="conta-email" method="post">
+    <form id="conta-email" method="post" hidden>
       <fieldset disabled>
         <legend>E-mail</legend>
         <label for="email">Seu e-mail</label>
@@ -44,8 +44,8 @@
         <button type="button" id="conta-voltar" class="botao botao--claro">Trocar e-mail ou reenviar</button>
       </fieldset>
     </form>
-    <hr>
-    <button type="button" id="conta-google" class="botao botao--claro" disabled aria-describedby="conta-google-ajuda">Continuar com Google</button>
+    <hr id="conta-divisor" hidden>
+    <button type="button" id="conta-google" class="botao botao--claro" disabled aria-describedby="conta-google-ajuda">Criar conta ou entrar com Google</button>
     <p id="conta-google-ajuda" class="conta-ajuda">Acesso pelo Google ainda não disponível.</p>
   </section>
   <section id="conta-sessao" aria-label="Sessão da cliente" hidden>

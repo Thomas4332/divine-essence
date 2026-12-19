@@ -30,8 +30,10 @@
     by("conta-intro").hidden = false;
     by("conta-acesso").hidden = false;
   }
+  emailForm.hidden = !emailAtivo;
+  by("conta-divisor").hidden = !emailAtivo || !googleAtivo;
   if (emailAtivo) by("conta-email-ajuda").textContent = "Enviaremos um código para criar ou acessar sua conta, sem senha.";
-  if (googleAtivo) by("conta-google-ajuda").textContent = "Você continuará no Google e voltará para a loja.";
+  if (googleAtivo) by("conta-google-ajuda").textContent = "O Google compartilha os dados básicos do perfil para identificar sua conta, sem acesso ao conteúdo do Gmail. O Google pode exibir um aviso de teste.";
 
   async function api(caminho, dados, sessao) {
     const resposta = await fetch(cfg.url + "/auth/v1/" + caminho, {
@@ -72,7 +74,7 @@
     by("conta-identidade").textContent = "";
     by("conta-sessao").hidden = true;
     by("conta-acesso").hidden = false;
-    emailForm.hidden = false;
+    emailForm.hidden = !emailAtivo;
     codigoForm.hidden = true;
     mensagem(texto);
   }
@@ -114,7 +116,7 @@
   by("conta-voltar").addEventListener("click", () => {
     email = "";
     by("codigo").value = "";
-    emailForm.hidden = false;
+    emailForm.hidden = !emailAtivo;
     codigoForm.hidden = true;
     mensagem("");
     by("email").focus();

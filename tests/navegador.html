@@ -350,9 +350,9 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     f.width = 320;
     d = await abrir(B + 'conta.html');
     ok('conta não apresenta rolagem horizontal a 320 px', d.documentElement.scrollWidth <= d.documentElement.clientWidth);
-    ok('os dois acessos começam desativados sem configuração', d.querySelector('#conta-email fieldset').disabled && d.querySelector('#conta-google').disabled);
+    ok('cadastro público habilita Google e mantém e-mail desativado e oculto', d.querySelector('#conta-email fieldset').disabled && d.querySelector('#conta-email').hidden && !d.querySelector('#conta-google').disabled);
     ok('a sessão não aparece sem autenticação', d.querySelector('#conta-sessao').hidden);
-    ok('sem provedores, a área informa e não exibe formulário', !d.querySelector('#conta-indisponivel').hidden && d.querySelector('#conta-acesso').hidden);
+    ok('área pública exibe a opção Google sem exigir cadastro para navegar', d.querySelector('#conta-indisponivel').hidden && !d.querySelector('#conta-acesso').hidden);
     ok('página de conta não exige login para voltar à coleção', !!d.querySelector('main a[href="colecao.html"]'));
   } catch (e) { R.push('ERRO NO TESTE: ' + e.message + '\n' + e.stack); }
   document.getElementById('saida').textContent = R.join('\n') + '\n\n' + R.filter(l => l.startsWith('PASSOU')).length + '/' + R.length + ' passaram';
