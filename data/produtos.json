@@ -1,5 +1,76 @@
 [
   {
+    "id": "wh-mft-curto-vinho",
+    "nome": "Vestido curto vinho My Favorite Things",
+    "categoria": "Vestidos e saias",
+    "descricao": "Vestido curto vinho de um ombro só, com drapeado e detalhe alongado na lateral.",
+    "fotos": [
+      "wh-mft-curto-vinho"
+    ],
+    "novidade": true,
+    "marca": "My Favorite Things",
+    "tamanhos": [
+      {
+        "tamanho": "P",
+        "cor": "Vinho"
+      },
+      {
+        "tamanho": "M",
+        "cor": "Vinho"
+      }
+    ],
+    "precos": [
+      {
+        "centavos": 39700
+      }
+    ]
+  },
+  {
+    "id": "wh-mft-longo-vinho",
+    "nome": "Vestido longo vinho My Favorite Things",
+    "categoria": "Vestidos e saias",
+    "descricao": "Vestido longo vinho, com frente sem mangas, costas abertas e detalhe drapeado.",
+    "fotos": [
+      "wh-mft-longo-vinho",
+      "wh-mft-longo-costas"
+    ],
+    "novidade": true,
+    "marca": "My Favorite Things",
+    "tamanhos": [
+      {
+        "tamanho": "P",
+        "cor": "Vinho"
+      }
+    ],
+    "precos": [
+      {
+        "centavos": 59700
+      }
+    ]
+  },
+  {
+    "id": "wh-lpeasy-midi-cinza",
+    "nome": "Vestido mídi cinza LP Easy",
+    "categoria": "Vestidos e saias",
+    "descricao": "Vestido mídi cinza de alças, com recorte ajustado e visual liso.",
+    "fotos": [
+      "wh-lpeasy-midi-cinza"
+    ],
+    "novidade": true,
+    "marca": "LP Easy",
+    "tamanhos": [
+      {
+        "tamanho": "M",
+        "cor": "Cinza"
+      }
+    ],
+    "precos": [
+      {
+        "centavos": 59700
+      }
+    ]
+  },
+  {
     "id": "wh-lpeasy-marmore",
     "nome": "Vestido LP Easy mármore e preto",
     "categoria": "Vestidos e saias",

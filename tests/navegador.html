@@ -201,7 +201,20 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     d = await abrir(B + 'colecao.html');
     const precoNaVitrine = d.querySelector('a[href$="id=wh-lpeasy-marmore"] .cartao__preco');
     ok('preço formatado corretamente na vitrine', precoNaVitrine && /R\$\s*557,00/.test(precoNaVitrine.textContent));
-    ok('somente as oito novas fichas têm preço', d.querySelectorAll('#colecao .cartao__preco').length === 8);
+    ok('somente as onze fichas com preço confirmado exibem valor', d.querySelectorAll('#colecao .cartao__preco').length === 11);
+    const vestidosComPreco = [
+      ['wh-mft-curto-vinho', '397,00'],
+      ['wh-mft-longo-vinho', '597,00'],
+      ['wh-lpeasy-midi-cinza', '597,00']
+    ];
+    for (const [id, valor] of vestidosComPreco) {
+      const el = d.querySelector('a[href$="id=' + id + '"] .cartao__preco');
+      ok('preço do vestido na vitrine: ' + id, el?.textContent.replace(/\s/g, '') === 'R$' + valor);
+    }
+    for (const [id, valor] of vestidosComPreco) {
+      d = await abrir(B + 'produto.html?id=' + id);
+      ok('preço na ficha do vestido: ' + id, d.querySelector('.produto__preco')?.textContent.replace(/\s/g, '') === 'R$' + valor);
+    }
     d = await abrir(B + 'produto.html?id=wh-lpeasy-top-short');
     ok('top e short têm preços separados', /Top R\$\s*233,00 · Short R\$\s*397,00/.test(d.querySelector('.produto__preco').textContent));
     d = await abrir(B + 'produto.html?id=look-bege');
@@ -210,7 +223,15 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     d = await abrir(B + 'colecao.html');
     const tamanhoNoCartao = d.querySelector('a[href$="id=wh-lpeasy-marmore"] .cartao__tamanhos');
     ok('cartão mostra as duas cores com tamanho', tamanhoNoCartao && tamanhoNoCartao.textContent === 'Tamanhos: P · Mármore / M · Preto');
-    ok('tamanhos só nas oito fichas confirmadas', d.querySelectorAll('#colecao .cartao__tamanhos').length === 8);
+    ok('tamanhos só nas onze fichas confirmadas', d.querySelectorAll('#colecao .cartao__tamanhos').length === 11);
+    for (const [id, grade] of [
+      ['wh-mft-curto-vinho', 'Tamanhos: P · Vinho / M · Vinho'],
+      ['wh-mft-longo-vinho', 'Tamanho: P · Vinho'],
+      ['wh-lpeasy-midi-cinza', 'Tamanho: M · Cinza']
+    ]) {
+      const cartao = d.querySelector('a[href$="id=' + id + '"] .cartao__tamanhos');
+      ok('tamanhos informados no cartão ' + id, cartao?.textContent === grade);
+    }
     d = await abrir(B + 'produto.html?id=wh-midi-risca');
     ok('vestido risca de giz diferencia tamanhos por cor', [...d.querySelectorAll('.tamanhos label')].map(x => x.textContent).join(' | ') === 'M · Azul | G · Marrom');
     d = await abrir(B + 'produto.html?id=wh-lpeasy-top-short');
