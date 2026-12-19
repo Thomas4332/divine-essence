@@ -21,12 +21,13 @@
     'wh-mft-vestido': ['mft', 704, 528],
     'wh-maria-blusa': ['maria', 704, 528]
   });
+  var ID_OK = /^[a-z0-9-]{1,60}$/;
   var FOTO_OK = /^[A-Za-z0-9_-]{5,20}$/;
   // Marcas da casa (ordem de exibição) e lojas oficiais aceitas como fonte das fotos autorizadas.
   var MARCAS = ['Lança Perfume', 'LP Easy', 'My Favorite Things', 'Shoulder'];
   var FONTE_OK = /^https:\/\/www\.(lancaperfume|myfavorite|shoulder)\.com\.br\/[a-z0-9\/-]+$/;
   var produtos = [];
-  var porId = {};
+  var porId = Object.create(null);
   var catalogo = null;           // promessa do catálogo, carregado em todas as páginas
   var armazenamentoOk = true;    // false quando o navegador recusa o localStorage
   var memoria = [];              // seleção em memória quando não há armazenamento
@@ -119,7 +120,7 @@
 
   /* ---------- catálogo ---------- */
   function produtoValido(p) {
-    return p && typeof p.id === 'string' && /^[a-z0-9-]{1,60}$/.test(p.id) &&
+    return p && typeof p.id === 'string' && ID_OK.test(p.id) &&
       typeof p.nome === 'string' && typeof p.categoria === 'string' &&
       Array.isArray(p.fotos) && p.fotos.length > 0 && p.fotos.every(function (f) { return typeof f === 'string' && FOTO_OK.test(f); }) &&
       (p.post === undefined || (typeof p.post === 'string' && FOTO_OK.test(p.post))) &&
@@ -132,7 +133,7 @@
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (lista) {
         produtos = Array.isArray(lista) ? lista.filter(produtoValido) : [];
-        porId = {};
+        porId = Object.create(null);
         produtos.forEach(function (p) { porId[p.id] = p; });
         return produtos;
       });
@@ -172,10 +173,10 @@
       }
       if (!Array.isArray(dados)) return [];
       return dados.filter(function (i) {
-        return i && typeof i.id === 'string' && typeof i.tamanho === 'string' &&
+        return i && typeof i.id === 'string' && ID_OK.test(i.id) && typeof i.tamanho === 'string' &&
           Number.isInteger(i.qtd) && i.qtd >= 1 && i.qtd <= MAX_QTD &&
           TAMANHOS.indexOf(i.tamanho) !== -1 && (!produtos.length || porId[i.id]);
-      });
+      }).map(function (i) { return { id: i.id, tamanho: i.tamanho, qtd: i.qtd }; });
     },
     salvar: function (itens) {
       memoria = itens;
