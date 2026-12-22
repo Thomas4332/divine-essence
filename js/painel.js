@@ -104,7 +104,7 @@ function displayRows() {
   txt.append(node('span','peca__nome',d.nome||row.id),node('span','peca__legenda',[d.marca,d.categoria].filter(Boolean).join(' · ')||'Sem categoria'));
   const vars=grade(d).map(x=>[x.tamanho,x.cor,x.modelo].filter(Boolean).join(' · '));
   txt.append(node('span','peca__legenda',vars.length?vars.join(' / '):'Tamanhos não informados'),node('span','peca__estoque peca__estoque--'+saldo(d),estoqueTexto(d)));
-  button.append(txt,node('span',row.publicado&&!row.somenteVitrine?'etiqueta etiqueta--visivel':'etiqueta',row.somenteVitrine?'Só no site':row.publicado?'Vitrine':'Oculta'));
+  button.append(txt,node('span',row.publicado&&!row.somenteVitrine?'etiqueta etiqueta--visivel':'etiqueta',row.somenteVitrine?'Fora do painel':row.publicado?'Vitrine':'Oculta'));
   button.addEventListener('click',()=>openEditor(row.id));
   item.append(button);return item;
  }));
@@ -255,12 +255,12 @@ edit.addEventListener('submit',async e=>{
  if(!list.value && rows.some(r=>r.id===d.id))throw new Error('Esse identificador já existe. Selecione a peça na lista.');
  const prontas=[];for(const f of files)prontas.push(await prepararFoto(f));
  for(const f of prontas){const n=crypto.randomUUID()+'.jpg';await api('/storage/v1/object/divine-fotos/'+n,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:f});d.fotos.push(n);field('fotos').value=d.fotos.join('\n');}
- const payload={id:d.id,dados:d,publicado:field('publicado').checked,ordem:current?.ordem??(Math.max(0,...rows.map(r=>r.ordem))+10)};
+ const payload={id:d.id,dados:d,publicado:field('publicado').checked,ordem:current?.ordem??(Math.min(0,...rows.map(r=>r.ordem))-10)};
  const saved=await api('/rest/v1/divine_catalogo'+(current?'?id=eq.'+encodeURIComponent(current.id):''),{method:current?'PATCH':'POST',headers:{...json,Prefer:'return=representation'},body:JSON.stringify(payload)});
  if(!saved?.length)throw new Error('A peça não foi gravada. Confira sua permissão.');
  try{await api('/rest/v1/divine_estoque?on_conflict=peca_id',{method:'POST',headers:{...json,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({peca_id:d.id,variacoes})});}
  catch(err){throw new Error('A peça foi salva, mas o estoque não: '+err.message);}
- await refresh(d.id);msg(payload.publicado?'Peça salva e marcada para a vitrine no catálogo do painel.':'Peça salva como oculta.');
+ await refresh(d.id);msg(payload.publicado?'Peça salva. Já aparece no site.':'Peça salva como oculta. Ela não aparece no site.');
  }catch(err){msg(err.message,true);}finally{submit.disabled=false;}
 });
 
