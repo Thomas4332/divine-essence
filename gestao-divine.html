@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; connect-src 'self' https://davtsrlqopiwrghwiruy.supabase.co; img-src 'self' data: https://davtsrlqopiwrghwiruy.supabase.co https://thomas4332.github.io; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Painel da loja | Divine Essence</title>
+<link rel="icon" href="img/logo.jpg">
+<link rel="stylesheet" href="css/painel.css?v=seguranca-20261221">
+<script src="js/divine-supabase.js" defer></script>
+<script src="js/painel.js?v=seguranca-20261221" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo__conteudo">
+    <div class="marca"><img src="img/logo.jpg" alt="" width="44" height="44"><div><strong>Divine Essence</strong><span>Painel da loja</span></div></div>
+    <div class="acoes-topo"><a class="botao botao--contorno" href="https://thomas4332.github.io/divine-essence/" target="_blank" rel="noopener noreferrer">Ver vitrine <span aria-hidden="true">↗</span></a><button id="sair" class="botao botao--contorno" type="button" hidden>Sair</button></div>
+  </div>
+</header>
+<main id="conteudo">
+  <h1 id="titulo">Painel da loja</h1>
+  <p id="aviso" role="status" aria-live="polite"></p>
+  <form id="login" class="cartao login">
+    <h2>Entre no painel</h2>
+    <p class="secundario">Use o e-mail da Divine Essence e a senha do painel.</p>
+    <label>E-mail<input name="email" type="email" autocomplete="username" required></label>
+    <label>Senha<input name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required></label>
+    <label class="mostrar-senha"><input id="mostrar-senha" type="checkbox"> Mostrar senha</label>
+    <button class="botao botao--principal" type="submit">Entrar</button>
+  </form>
+  <form id="etapa2" class="cartao login" hidden>
+    <h2 id="etapa2-titulo" tabindex="-1">Verificação em duas etapas</h2>
+    <div id="etapa2-cadastro" hidden>
+      <p class="secundario">Primeiro acesso: abra um aplicativo autenticador no celular (Google Authenticator, Authy ou Senhas da Apple) e leia o código abaixo.</p>
+      <img id="etapa2-qr" class="etapa2__qr" alt="Código QR para o aplicativo autenticador" width="200" height="200">
+      <p class="secundario">Não consegue ler? Digite esta chave no aplicativo:</p>
+      <p id="etapa2-chave" class="etapa2__chave"></p>
+      <p class="secundario">Não compartilhe este código nem esta chave.</p>
+    </div>
+    <label>Código de 6 números<input name="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+    <button class="botao botao--principal" type="submit">Confirmar</button>
+    <button id="etapa2-voltar" class="botao botao--contorno" type="button">Voltar</button>
+  </form>
+  <section id="gestao" hidden aria-label="Painel da loja">
+    <nav class="painel-nav" aria-label="Seções do painel">
+      <button type="button" data-painel="catalogo" aria-pressed="true" aria-controls="vista-catalogo">Catálogo</button>
+      <button type="button" data-painel="pedidos" aria-pressed="false" aria-controls="vista-pedidos">Pedidos</button>
+      <button type="button" data-painel="visitas" aria-pressed="false" aria-controls="vista-visitas">Visitas</button>
+    </nav>
+    <section id="vista-catalogo" aria-label="Catálogo">
+    <dl class="metricas" aria-label="Resumo do catálogo">
+      <div><dt>Cadastradas no painel</dt><dd id="total">0</dd></div>
+      <div><dt>Marcadas para a vitrine</dt><dd id="visiveis">0</dd></div>
+      <div><dt>Ocultas</dt><dd id="ocultas">0</dd></div>
+    </dl>
+    <div class="grade">
+      <section class="cartao lista" aria-labelledby="pecas-titulo">
+        <div class="secao-topo"><h2 id="pecas-titulo">Peças</h2><button id="nova" class="botao botao--principal" type="button">+ Nova peça</button></div>
+        <div class="filtros">
+          <label>Buscar<input type="search" id="busca" placeholder="Nome ou marca" autocomplete="off"></label>
+          <label>Visibilidade<select id="filtro"><option value="todas">Todas</option><option value="visiveis">Marcadas para a vitrine</option><option value="ocultas">Ocultas</option><option value="vitrine">Só no site público</option><option value="estoque">Com estoque confirmado</option><option value="zerado">Estoque zerado</option><option value="nao-informado">Estoque não informado</option></select></label>
+        </div>
+        <p id="resumo" class="secundario" aria-live="polite"></p>
+        <ul id="lista-pecas" class="lista-pecas" aria-label="Resultados"></ul>
+        <select id="lista" hidden aria-label="Peça selecionada"></select>
+      </section>
+      <section id="editor" class="cartao editor" aria-labelledby="editor-titulo" hidden>
+        <h2 id="editor-titulo" tabindex="-1">Nova peça</h2>
+        <p id="aviso-importacao" class="secundario" hidden>Esta peça está só no site público. Salvar cria uma cópia no painel, sem alterar a vitrine.</p><form id="produto">
+          <div class="duas">
+            <label>Nome<input name="nome" maxlength="100" required></label>
+            <label>Identificador<input name="id" required pattern="[a-z0-9\-]{1,60}" maxlength="60" placeholder="vestido-midi-preto"><small>Criado a partir do nome. Não muda depois de salvar.</small></label>
+            <label>Categoria<select name="categoria" required></select></label>
+            <label>Marca<select name="marca"><option value="">Não informada</option><option>Lança Perfume</option><option>LP Easy</option><option>My Favorite Things</option><option>Shoulder</option></select></label>
+          </div>
+          <label>Descrição<textarea name="descricao" rows="3" maxlength="1500"></textarea></label>
+          <details><summary>Links de referência</summary>
+            <label>Link oficial da peça<input name="fonte" type="url"></label>
+            <label>Código da publicação do Instagram<input name="post" pattern="[A-Za-z0-9_\-]{5,20}"></label>
+          </details>
+          <fieldset><legend>Fotos</legend><div id="fotos-preview" class="fotos-preview" aria-label="Fotos desta peça"></div>
+            <label>Adicionar fotos<input name="novas" type="file" accept="image/jpeg,image/png,image/webp" multiple><small>JPG, PNG ou WebP, até 8 MB cada.</small></label>
+            <details><summary>Ver referências das fotos atuais</summary><label>Fotos atuais, uma por linha<textarea name="fotos" rows="3"></textarea></label></details>
+          </fieldset>
+          <fieldset><legend>Tamanhos e estoque</legend>
+          <p class="secundario">Deixe a quantidade em branco se ainda não contou. Use 0 só se não houver unidades daquela opção.</p>
+          <p id="estoque-vazio" class="secundario">Tamanho ainda não informado.</p>
+          <div id="grade-estoque"></div><button class="botao botao--contorno" type="button" id="nova-variante">+ Adicionar opção</button>
+          </fieldset>
+          <fieldset class="opcoes"><legend>Visibilidade</legend>
+            <label><input type="checkbox" name="publicado"> Marcar para a vitrine</label>
+            <label><input type="checkbox" name="novidade"> Marcar como novidade</label>
+          </fieldset>
+          <p class="secundario">Ao salvar, você atualiza o catálogo do painel. A vitrine pública usa uma lista separada.</p>
+          <div class="editor-acoes"><button class="botao botao--principal" type="submit">Salvar peça</button><button id="fechar-editor" class="botao botao--contorno" type="button">Fechar ficha</button></div>
+        </form>
+      </section>
+    </div>
+    </section>
+    <section id="vista-pedidos" aria-labelledby="titulo-pedidos" hidden>
+      <div class="cartao painel-secao">
+        <div class="secao-topo"><h2 id="titulo-pedidos">Compras confirmadas</h2><button class="botao botao--principal" type="button" id="novo-pedido">+ Registrar pedido</button></div>
+        <p class="secundario">Registre aqui compras confirmadas no WhatsApp, no Instagram ou na loja. A vitrine não confirma compras automaticamente.</p>
+        <dl class="metricas metricas--pedidos">
+          <div><dt>Confirmados</dt><dd id="ord-confirmados">—</dd></div>
+          <div><dt>Entregues</dt><dd id="ord-entregues">—</dd></div>
+          <div><dt>Cancelados</dt><dd id="ord-cancelados">—</dd></div>
+        </dl>
+        <form id="pedido-form" hidden>
+          <h3 id="pedido-form-titulo">Novo pedido</h3>
+          <div class="duas">
+            <label>Referência do pedido<input name="referencia" maxlength="40" placeholder="Ex.: DE-014" required></label>
+            <label>Data do pedido<input name="data_pedido" type="date" required></label>
+            <label>Primeiro nome ou apelido (opcional)<input name="cliente" maxlength="80" autocomplete="off"></label>
+            <label>Canal<select name="canal" required><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="loja">Loja física</option><option value="outro">Outro</option></select></label>
+            <label>Situação<select name="situacao" required><option value="confirmado">Confirmado</option><option value="entregue">Entregue</option><option value="cancelado">Cancelado</option></select></label>
+          </div>
+          <label>Peças, tamanhos e quantidades<textarea name="itens" rows="3" maxlength="280" required placeholder="Ex.: 1 vestido LP Easy, tamanho P"></textarea></label>
+          <p class="secundario">Não inclua CPF, telefone, endereço ou informação de pagamento.</p>
+          <div class="editor-acoes"><button class="botao botao--principal" type="submit">Salvar pedido</button><button class="botao botao--contorno" type="button" id="fechar-pedido">Fechar</button></div>
+        </form>
+        <div class="filtros">
+          <label>Buscar pedido<input id="busca-pedido" type="search" placeholder="Referência, cliente ou peça"></label>
+          <label>Filtrar situação<select id="filtro-pedido"><option value="">Todas</option><option value="confirmado">Confirmados</option><option value="entregue">Entregues</option><option value="cancelado">Cancelados</option></select></label>
+        </div>
+        <p id="pedidos-resumo" class="secundario" role="status"></p><ul class="lista-pedidos" id="lista-pedidos"></ul>
+      </div>
+    </section>
+    <section id="vista-visitas" aria-labelledby="titulo-visitas" hidden>
+      <div class="cartao vazio">
+        <h2 id="titulo-visitas">A medição ainda não está conectada</h2>
+        <p class="secundario">Por isso o painel não mostra números de visitas, peças mais vistas ou cliques no WhatsApp. Quando ela for conectada, os resultados aparecem aqui somados, sem identificar visitantes.</p>
+      </div>
+    </section>
+  </section>
+</main>
+</body>
+</html>
