@@ -8,6 +8,8 @@
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --virtual-time-budget=60000 \
       --dump-dom http://127.0.0.1:8770/divine-essence/tests/navegador.html | grep -E "PASSOU|FALHOU|passaram"
   "divine-falha" é uma cópia sem data/ para simular o catálogo indisponível.
+  Os testes "barra some" e "barra aparece" podem falhar com --virtual-time-budget ou com a aba em segundo
+  plano, que atrasam os avisos de visibilidade. Se só eles falharem, confirme com a aba à frente num Chrome comum.
 --></head>
 <body>
 <pre id="saida">rodando…</pre>
@@ -353,7 +355,77 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     ok('cadastro público habilita Google e mantém e-mail desativado e oculto', d.querySelector('#conta-email fieldset').disabled && d.querySelector('#conta-email').hidden && !d.querySelector('#conta-google').disabled);
     ok('a sessão não aparece sem autenticação', d.querySelector('#conta-sessao').hidden);
     ok('área pública exibe a opção Google sem exigir cadastro para navegar', d.querySelector('#conta-indisponivel').hidden && !d.querySelector('#conta-acesso').hidden);
+    const criar = d.querySelector('#conta-criar'), botaoGoogle = d.querySelector('#conta-google');
+    ok('Criar conta aparece acima do botão do Google, com o símbolo', criar.textContent === 'Criar conta' && criar.getBoundingClientRect().bottom <= botaoGoogle.getBoundingClientRect().top &&
+      botaoGoogle.textContent.trim() === 'Entrar com o Google' && botaoGoogle.querySelector('img').src.endsWith('/img/google-g.svg'));
     ok('página de conta não exige login para voltar à coleção', !!d.querySelector('main a[href="colecao.html"]'));
+
+    // Fluxos da conta com servidor simulado: nenhum pedido sai do navegador.
+    // Recarrega conta.js sobre uma cópia limpa da página, com fetch e configuração trocados.
+    const conta = async ({ busca = '', email = false, pkce, responder }) => {
+      const doc = await abrir(B + 'conta.html');
+      const w = doc.defaultView, pedidos = [];
+      w.fetch = async (url, op) => {
+        pedidos.push({ caminho: String(url).split('/auth/v1/')[1], corpo: JSON.parse(op.body), op });
+        const { status = 200, dados = {} } = responder(pedidos.at(-1));
+        return new w.Response(status === 204 ? null : JSON.stringify(dados), { status });
+      };
+      w.DIVINE_CLIENTES = { ...w.DIVINE_CLIENTES, email };
+      w.sessionStorage.removeItem('divine-essence:cliente:pkce');
+      if (pkce) w.sessionStorage.setItem('divine-essence:cliente:pkce', JSON.stringify(pkce));
+      const limpa = new w.DOMParser().parseFromString(await (await fetch(B + 'conta.html')).text(), 'text/html');
+      doc.body.replaceWith(doc.importNode(limpa.body, true));
+      w.history.replaceState(null, '', B + 'conta.html' + busca);
+      await new Promise(r => { const s = doc.createElement('script'); s.src = 'js/conta.js'; s.onload = r; doc.head.append(s); });
+      const livre = async () => { for (let i = 0; i < 40; i++) { await espera(25); if (!doc.querySelector('#conta-sair').disabled) return; } };
+      await livre();
+      return { doc, w, pedidos, livre, status: () => doc.querySelector('#conta-status').textContent, visivel: id => !doc.getElementById(id).hidden };
+    };
+    const entrou = { dados: { access_token: 'token-de-teste', refresh_token: 'r', expires_in: 3600, user: { email: 'cliente@example.com' } } };
+    const verifier = 'v'.repeat(43);
+
+    let c = await conta({ busca: '?code=abc', pkce: { verifier, em: Date.now() }, responder: () => entrou });
+    ok('Google: troca o código com PKCE e mostra a conta', c.visivel('conta-sessao') && c.doc.querySelector('#conta-identidade').textContent.includes('cliente@example.com') &&
+      c.pedidos.length === 1 && c.pedidos[0].corpo.auth_code === 'abc' && c.pedidos[0].corpo.code_verifier === verifier);
+    ok('Google: código sai do endereço e o verificador é apagado', c.w.location.search === '' && c.w.sessionStorage.getItem('divine-essence:cliente:pkce') === null);
+    ok('sessão não fica gravada no navegador', !JSON.stringify([{ ...c.w.localStorage }, { ...c.w.sessionStorage }]).includes('token-de-teste'));
+    c.doc.querySelector('#conta-sair').click(); await c.livre();
+    ok('sair encerra a sessão no servidor e na página', !c.visivel('conta-sessao') && c.pedidos.at(-1).caminho === 'logout?scope=local' && c.pedidos.at(-1).op.headers.Authorization === 'Bearer token-de-teste');
+
+    c = await conta({ busca: '?code=injetado', responder: () => entrou });
+    ok('Google: código sem verificador desta aba é recusado sem ir ao servidor', !c.visivel('conta-sessao') && c.pedidos.length === 0);
+    c = await conta({ busca: '?code=velho', pkce: { verifier, em: Date.now() - 1000000 }, responder: () => entrou });
+    ok('Google: tentativa vencida é recusada', !c.visivel('conta-sessao') && c.pedidos.length === 0);
+    c = await conta({ busca: '?error=access_denied&error_description=%3Cimg%20src%3Dx%3E', pkce: { verifier, em: Date.now() }, responder: () => entrou });
+    ok('Google: cancelar mostra aviso próprio e não repete texto da URL', c.status().startsWith('Você cancelou') && !c.doc.querySelector('#conta-status img') && c.pedidos.length === 0);
+
+    c = await conta({ email: true, responder: p => p.caminho === 'otp' ? {} : p.corpo.token === '123456' ? entrou : { status: 403 } });
+    c.doc.querySelector('#email').value = 'invalido'; c.doc.querySelector('#conta-email').requestSubmit(); await c.livre();
+    ok('e-mail: endereço inválido não é enviado', c.pedidos.length === 0);
+    c.doc.querySelector('#email').value = 'cliente@example.com'; c.doc.querySelector('#conta-email').requestSubmit(); await c.livre();
+    ok('e-mail: pede o código e mostra o campo de confirmação', c.visivel('conta-codigo') && !c.visivel('conta-email') && c.pedidos[0].corpo.create_user === true);
+    c.doc.querySelector('#codigo').value = '000000'; c.doc.querySelector('#conta-codigo').requestSubmit(); await c.livre();
+    ok('e-mail: código errado é recusado com aviso', !c.visivel('conta-sessao') && c.status().includes('Não foi possível confirmar'));
+    c.doc.querySelector('#codigo').value = '123456'; c.doc.querySelector('#conta-codigo').requestSubmit(); await c.livre();
+    ok('e-mail: código certo cria a sessão', c.visivel('conta-sessao') && c.doc.querySelector('#codigo').value === '');
+    c = await conta({ email: true, responder: () => ({ status: 429 }) });
+    c.doc.querySelector('#email').value = 'cliente@example.com'; c.doc.querySelector('#conta-email').requestSubmit(); await c.livre();
+    ok('e-mail: excesso de tentativas pede para aguardar', c.status().startsWith('Aguarde'));
+    ok('pedidos da conta têm tempo limite e não levam cookies', c.pedidos[0].op.signal && c.pedidos[0].op.credentials === 'omit');
+
+    // Toque e enquadramento no celular
+    f.width = 375;
+    for (const pagina of ['index.html', 'colecao.html', 'produto.html?id=wh-midi-risca', 'conta.html', '404.html']) {
+      d = await abrir(B + pagina);
+      const baixos = [...d.querySelectorAll('header a, header button, main button, main select, main summary, footer a, .marcas a, .migalhas a')].filter(n => {
+        const r = n.getBoundingClientRect();
+        return r.width && r.height < 43.5 && d.defaultView.getComputedStyle(n).visibility !== 'hidden';
+      });
+      ok('alvos de toque com 44 px: ' + pagina, baixos.length === 0, baixos.map(n => n.textContent.trim().slice(0, 20)).join(', ') || undefined);
+      ok('sem rolagem lateral em 375 px: ' + pagina, d.documentElement.scrollWidth <= d.documentElement.clientWidth);
+    }
+    d = await abrir(B + 'colecao.html');
+    ok('primeiro filtro alinhado ao texto, sem colar na borda', Math.abs(d.querySelector('.chip').getBoundingClientRect().left - d.querySelector('h1').getBoundingClientRect().left) < 2, d.querySelector('.chip').getBoundingClientRect().left);
   } catch (e) { R.push('ERRO NO TESTE: ' + e.message + '\n' + e.stack); }
   document.getElementById('saida').textContent = R.join('\n') + '\n\n' + R.filter(l => l.startsWith('PASSOU')).length + '/' + R.length + ' passaram';
   document.title = 'FIM';

@@ -2,30 +2,35 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF5F2">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; connect-src 'self' https://davtsrlqopiwrghwiruy.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>Minha conta | Divine Essence</title>
 <link rel="icon" href="img/logo.jpg" type="image/jpeg">
-<link rel="stylesheet" href="css/estilo.css">
-<link rel="stylesheet" href="css/conta.css">
-<script src="js/conta-config.js" defer></script>
-<script src="js/conta.js" defer></script>
+<link rel="stylesheet" href="css/estilo.css?v=visual-20261221">
+<link rel="stylesheet" href="css/conta.css?v=visual-20261221">
+<script src="js/conta-config.js?v=visual-20261221" defer></script>
+<script src="js/conta.js?v=visual-20261221" defer></script>
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="conta-topo">
+  <a class="conta-topo__voltar" href="colecao.html">Looks</a>
   <a href="index.html" class="marca"><img class="marca__selo" src="img/logo.jpg" alt="" width="42" height="42"><span class="marca__nome">Divine <span>Essence</span></span></a>
 </header>
-<main id="conteudo" class="envelope conta">
-  <p class="sobrelinha">Área da cliente</p>
+<main id="conteudo" class="envelope conta-pagina">
+  <div class="conta-foto arco" aria-hidden="true"><img src="img/mft-502VE014363-1.jpg" alt="" width="640" height="913"></div>
+  <div class="conta">
   <h1 class="titulo-l">Minha conta</h1>
   <p id="conta-indisponivel">O cadastro por e-mail e Google ainda não está disponível. Você pode continuar navegando e escolher suas peças sem criar uma conta.</p>
-  <p id="conta-intro" hidden>Crie sua conta ou entre com o Google. Você pode continuar navegando sem uma conta.</p>
+  <p id="conta-intro" hidden>A conta é opcional: para ver os looks e falar com a loja, você não precisa de uma.</p>
   <p id="conta-status" role="status" aria-atomic="true"></p>
   <noscript><p>Ative o JavaScript para usar a área da cliente. Você pode continuar navegando sem conta.</p></noscript>
-  <section id="conta-acesso" aria-label="Opções de acesso" hidden>
+  <section id="conta-acesso" aria-labelledby="conta-criar" hidden>
+    <h2 id="conta-criar" class="titulo-m">Criar conta</h2>
+    <p class="conta-ajuda">Já tem conta? Entre do mesmo jeito.</p>
     <form id="conta-email" method="post" hidden>
       <fieldset disabled>
         <legend>E-mail</legend>
@@ -45,7 +50,7 @@
       </fieldset>
     </form>
     <hr id="conta-divisor" hidden>
-    <button type="button" id="conta-google" class="botao botao--claro" disabled aria-describedby="conta-google-ajuda">Criar conta ou entrar com Google</button>
+    <button type="button" id="conta-google" class="conta-google" disabled aria-describedby="conta-google-ajuda"><img src="img/google-g.svg" alt="" width="20" height="20">Entrar com o Google</button>
     <p id="conta-google-ajuda" class="conta-ajuda">Acesso pelo Google ainda não disponível.</p>
   </section>
   <section id="conta-sessao" aria-label="Sessão da cliente" hidden>
@@ -54,6 +59,7 @@
     <button type="button" id="conta-sair" class="botao botao--claro">Sair da conta</button>
   </section>
   <p><a class="link-sublinhado" href="colecao.html">Voltar à coleção</a></p>
+  </div>
 </main>
 </body>
 </html>
