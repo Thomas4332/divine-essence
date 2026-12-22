@@ -1,12 +1,40 @@
-.conta-topo { display: flex; justify-content: center; padding: 1rem; border-bottom: 1px solid var(--linha); }
-.conta { max-width: 32rem; margin-block: clamp(2rem, 6vw, 5rem); }
+.conta-topo {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem;
+  min-height: 4.5rem; padding-inline: var(--borda); border-bottom: 1px solid var(--linha);
+}
+.conta-topo__voltar { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; }
+.conta-topo__voltar:hover { color: var(--rosa); }
+
+/* Foto da vitrine ao lado do acesso; no celular a tela é só do acesso. */
+.conta-pagina {
+  display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 28rem); justify-content: center;
+  align-items: center; gap: clamp(2.5rem, 8vw, 7rem); padding-block: clamp(2rem, 5vw, 4rem);
+}
+.conta-foto { aspect-ratio: 3 / 4; max-height: 74svh; width: 100%; background: var(--marfim); }
+.conta-foto img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+@media (max-width: 820px) {
+  .conta-pagina { grid-template-columns: minmax(0, 28rem); }
+  .conta-foto { display: none; }
+}
+
 .conta [hidden] { display: none !important; }
+.conta .titulo-l { margin-bottom: 1rem; }
+.conta > p { margin: 0 0 1.5rem; }
 .conta fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; display: grid; gap: .75rem; }
 .conta legend { font-weight: 600; margin-bottom: .5rem; }
 .conta input { width: 100%; min-width: 0; min-height: 3rem; padding-inline: .75rem; border: 1px solid var(--linha-forte); border-radius: .5rem; background: #fff; }
 .conta input:disabled { background: var(--marfim); }
 .conta .botao { width: 100%; padding: .5rem 1rem; text-align: center; }
-.conta-ajuda { font-size: .9rem; color: var(--tinta-2); margin: 0 0 .75rem; }
+.conta-google {
+  display: flex; align-items: center; justify-content: center; gap: .75rem; width: 100%; min-height: 3.25rem;
+  padding: .5rem 1rem; border: 1px solid var(--linha-forte); border-radius: 999px; background: #fff;
+  font-weight: 600; transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.conta-google:hover:not(:disabled) { border-color: var(--vinho); box-shadow: 0 6px 18px -10px rgba(110, 47, 60, .5); }
+.conta-google:disabled { opacity: .55; cursor: not-allowed; }
+.conta-google img { flex: none; }
+.conta-ajuda { font-size: .9rem; color: var(--tinta-2); margin: .75rem 0 1.25rem; }
 .conta hr { border: 0; border-top: 1px solid var(--linha-forte); margin-block: 1.5rem; }
-.conta #conta-status:not(:empty) { background: var(--marfim); padding: .75rem; border-radius: .5rem; }
+.conta #conta-status:empty { margin: 0; }
+.conta #conta-status:not(:empty) { background: var(--marfim); padding: .75rem 1rem; border-radius: .5rem; }
 .conta #conta-identidade { overflow-wrap: anywhere; }

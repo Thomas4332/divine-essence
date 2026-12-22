@@ -13,7 +13,13 @@
   const callback = new URL(location.pathname, location.origin).href;
   const pkceKey = "divine-essence:cliente:pkce";
   let token, expira, email, ocupado = false;
-  const publica = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(cfg?.url || "")
+  // A CSP em meta tag não impede outro site de enquadrar esta página: dentro de um
+  // quadro de outra origem o acesso fica desligado (clickjacking).
+  const enquadrada = (() => {
+    if (window.top === window.self) return false;
+    try { return window.top.location.origin !== location.origin; } catch { return true; }
+  })();
+  const publica = !enquadrada && /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(cfg?.url || "")
     && /^sb_publishable_[a-zA-Z0-9_-]+$/.test(cfg?.chavePublicavel || "");
   const emailAtivo = publica && cfg.email === true;
   const googleAtivo = publica && cfg.google === true && !!globalThis.crypto?.subtle;
@@ -42,6 +48,8 @@
       credentials: "omit",
       cache: "no-store",
       redirect: "error",
+      // Sem limite, uma rede travada deixaria os botões bloqueados para sempre.
+      signal: globalThis.AbortSignal?.timeout?.(15000),
       headers: {
         apikey: cfg.chavePublicavel,
         ...(sessao ? { Authorization: "Bearer " + sessao } : {}),
@@ -133,9 +141,13 @@
       url.search = new URLSearchParams({
         provider: "google", redirect_to: callback, code_challenge: challenge, code_challenge_method: "s256"
       });
+      mensagem("Abrindo o Google…");
       location.assign(url.href);
     }, "Não foi possível abrir o Google nesta aba. Tente novamente.");
   });
+
+  // Voltar do Google pelo botão do navegador pode restaurar a página como estava.
+  window.addEventListener("pageshow", (e) => { if (e.persisted && !token) mensagem(""); });
 
   sair.addEventListener("click", () => {
     executar(async () => {
@@ -149,6 +161,7 @@
   const params = new URLSearchParams(location.search);
   if (params.has("code") || params.has("error") || location.hash.includes("access_token=")) {
     const code = params.get("code");
+    const cancelou = params.get("error") === "access_denied";
     history.replaceState(null, "", callback);
     if (googleAtivo) executar(async () => {
       const anterior = sessionStorage.getItem(pkceKey);
@@ -156,6 +169,8 @@
       const salvo = JSON.parse(anterior);
       if (!code || params.has("error") || !/^[\w-]{43}$/.test(salvo?.verifier || "") || Date.now() - salvo.em > 900000) throw new Error("falha");
       sessao(await api("token?grant_type=pkce", { auth_code: code, code_verifier: salvo.verifier }));
-    }, "A entrada com Google não foi concluída. Tente novamente na mesma aba.");
+    }, cancelou
+      ? "Você cancelou a entrada com o Google. Se quiser, tente de novo."
+      : "A entrada com Google não foi concluída. Tente novamente na mesma aba.");
   }
 })();
