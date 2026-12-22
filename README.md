@@ -13,7 +13,8 @@ python3 -m http.server 8000
 
 | O quê | Arquivo |
 |---|---|
-| Peças do catálogo | `data/produtos.json` |
+| Peças do catálogo | Painel da loja (`docs/painel-divine.md`) |
+| Preço e tamanhos confirmados | `data/produtos.json` |
 | Instagram / Direct | `js/config.js` |
 | Cores e fontes | `css/estilo.css` (bloco `:root`) |
 | Textos das páginas | `index.html`, `colecao.html`, `produto.html` |

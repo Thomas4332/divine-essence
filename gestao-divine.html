@@ -10,7 +10,7 @@
 <link rel="icon" href="img/logo.jpg">
 <link rel="stylesheet" href="css/painel.css?v=seguranca-20261221">
 <script src="js/divine-supabase.js" defer></script>
-<script src="js/painel.js?v=seguranca-20261221" defer></script>
+<script src="js/painel.js?v=site-20261221" defer></script>
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -61,7 +61,7 @@
         <div class="secao-topo"><h2 id="pecas-titulo">Peças</h2><button id="nova" class="botao botao--principal" type="button">+ Nova peça</button></div>
         <div class="filtros">
           <label>Buscar<input type="search" id="busca" placeholder="Nome ou marca" autocomplete="off"></label>
-          <label>Visibilidade<select id="filtro"><option value="todas">Todas</option><option value="visiveis">Marcadas para a vitrine</option><option value="ocultas">Ocultas</option><option value="vitrine">Só no site público</option><option value="estoque">Com estoque confirmado</option><option value="zerado">Estoque zerado</option><option value="nao-informado">Estoque não informado</option></select></label>
+          <label>Visibilidade<select id="filtro"><option value="todas">Todas</option><option value="visiveis">Marcadas para a vitrine</option><option value="ocultas">Ocultas</option><option value="vitrine">Fora do painel</option><option value="estoque">Com estoque confirmado</option><option value="zerado">Estoque zerado</option><option value="nao-informado">Estoque não informado</option></select></label>
         </div>
         <p id="resumo" class="secundario" aria-live="polite"></p>
         <ul id="lista-pecas" class="lista-pecas" aria-label="Resultados"></ul>
@@ -69,7 +69,7 @@
       </section>
       <section id="editor" class="cartao editor" aria-labelledby="editor-titulo" hidden>
         <h2 id="editor-titulo" tabindex="-1">Nova peça</h2>
-        <p id="aviso-importacao" class="secundario" hidden>Esta peça está só no site público. Salvar cria uma cópia no painel, sem alterar a vitrine.</p><form id="produto">
+        <p id="aviso-importacao" class="secundario" hidden>Esta peça ainda não está no painel e não aparece no site. Marque “Mostrar no site” e salve para incluí-la.</p><form id="produto">
           <div class="duas">
             <label>Nome<input name="nome" maxlength="100" required></label>
             <label>Identificador<input name="id" required pattern="[a-z0-9\-]{1,60}" maxlength="60" placeholder="vestido-midi-preto"><small>Criado a partir do nome. Não muda depois de salvar.</small></label>
@@ -91,10 +91,10 @@
           <div id="grade-estoque"></div><button class="botao botao--contorno" type="button" id="nova-variante">+ Adicionar opção</button>
           </fieldset>
           <fieldset class="opcoes"><legend>Visibilidade</legend>
-            <label><input type="checkbox" name="publicado"> Marcar para a vitrine</label>
+            <label><input type="checkbox" name="publicado"> Mostrar no site</label>
             <label><input type="checkbox" name="novidade"> Marcar como novidade</label>
           </fieldset>
-          <p class="secundario">Ao salvar, você atualiza o catálogo do painel. A vitrine pública usa uma lista separada.</p>
+          <p class="secundario">Ao salvar, o site muda na hora: textos, fotos e visibilidade. O estoque é só para a loja. Preço e tamanhos do site são alterados à parte.</p>
           <div class="editor-acoes"><button class="botao botao--principal" type="submit">Salvar peça</button><button id="fechar-editor" class="botao botao--contorno" type="button">Fechar ficha</button></div>
         </form>
       </section>

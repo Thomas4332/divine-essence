@@ -8,7 +8,7 @@ Site estático da Divine Essence, loja de moda feminina em Sertânia (PE), publi
 https://thomas4332.github.io/divine-essence/
 
 - HTML, CSS e JavaScript puros. **Sem dependências, sem build, sem npm.** Não adicione bibliotecas nem CDNs.
-- Catálogo em `data/produtos.json`; contatos em `js/config.js`; cores e fontes em `css/estilo.css` (`:root`).
+- Catálogo no painel da loja (Supabase), com `data/produtos.json` como reserva e fonte de preço e tamanhos (ver `docs/painel-divine.md`); contatos em `js/config.js`; cores e fontes em `css/estilo.css` (`:root`).
 - As páginas são HTML editado diretamente (não há gerador). Cabeçalho e rodapé se repetem em `index.html`, `colecao.html`, `produto.html` e `404.html`: altere os quatro juntos.
 
 ## Regras de negócio (não invente)

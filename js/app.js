@@ -23,6 +23,10 @@
   });
   var ID_OK = /^[a-z0-9-]{1,60}$/;
   var FOTO_OK = /^[A-Za-z0-9_-]{5,20}$/;
+  // Foto enviada pelo painel: nome sorteado, guardada no Supabase.
+  var FOTO_PAINEL = /^[a-f0-9-]{36}\.(jpg|png|webp)$/;
+  var CATALOGO_OK = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(CFG.catalogoUrl || '') &&
+    /^sb_publishable_[A-Za-z0-9_-]+$/.test(CFG.catalogoChave || '');
   // Marcas da casa (ordem de exibição) e lojas oficiais aceitas como fonte das fotos autorizadas.
   var MARCAS = ['Lança Perfume', 'LP Easy', 'My Favorite Things', 'Shoulder'];
   var FONTE_OK = /^https:\/\/www\.(lancaperfume|myfavorite|shoulder)\.com\.br\/[a-z0-9\/-]+$/;
@@ -56,7 +60,10 @@
     return no;
   }
 
-  function srcFoto(codigo, mini) { return BASE + 'img/' + (mini ? 'mini/' : '') + codigo + '.jpg'; }
+  function srcFoto(codigo, mini) {
+    if (FOTO_PAINEL.test(codigo)) return CFG.catalogoUrl + '/storage/v1/object/public/divine-fotos/' + codigo;
+    return BASE + 'img/' + (mini ? 'mini/' : '') + codigo + '.jpg';
+  }
 
   /* Foto dentro da moldura em arco; o degradê do CSS aparece enquanto carrega ou se faltar a imagem. */
   function arte(produto, indice, opcoes) {
@@ -122,21 +129,54 @@
   function produtoValido(p) {
     return p && typeof p.id === 'string' && ID_OK.test(p.id) &&
       typeof p.nome === 'string' && typeof p.categoria === 'string' &&
-      Array.isArray(p.fotos) && p.fotos.length > 0 && p.fotos.every(function (f) { return typeof f === 'string' && FOTO_OK.test(f); }) &&
+      Array.isArray(p.fotos) && p.fotos.length > 0 && p.fotos.every(function (f) { return typeof f === 'string' && (FOTO_OK.test(f) || (CATALOGO_OK && FOTO_PAINEL.test(f))); }) &&
       (p.post === undefined || (typeof p.post === 'string' && FOTO_OK.test(p.post))) &&
       (p.fonte === undefined || (typeof p.fonte === 'string' && FONTE_OK.test(p.fonte))) &&
-      (p.marca === undefined || MARCAS.indexOf(p.marca) !== -1);
+      (p.marca === undefined || (typeof p.marca === 'string' && p.marca.length > 0 && p.marca.length <= 60));
+  }
+
+  function lerJson(url, opcoes) {
+    return fetch(url, Object.assign({ credentials: 'omit', redirect: 'error' }, opcoes))
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (lista) { return Array.isArray(lista) ? lista : []; });
+  }
+
+  /* Peças marcadas como "Vitrine" no painel. Sem resposta em 5 s, vale a lista do próprio site. */
+  function lerPainel() {
+    if (!CATALOGO_OK) return Promise.resolve([]);
+    var controle = new AbortController();
+    var limite = setTimeout(function () { controle.abort(); }, 5000);
+    return lerJson(CFG.catalogoUrl + '/rest/v1/divine_catalogo?select=id,dados&publicado=is.true&order=ordem.asc,id.asc',
+      { headers: { apikey: CFG.catalogoChave }, cache: 'no-store', signal: controle.signal })
+      .catch(function () { return []; })
+      .then(function (linhas) { clearTimeout(limite); return linhas; });
+  }
+
+  /* O painel decide quais peças aparecem, a ordem, os textos e as fotos. Preço e tamanhos
+     confirmados pela loja continuam em data/produtos.json; o estoque do painel é privado. */
+  function juntarCatalogos(doSite, linhas) {
+    var fichas = Object.create(null);
+    doSite.forEach(function (p) { if (p && typeof p.id === 'string') fichas[p.id] = p; });
+    var doPainel = linhas.filter(function (l) { return l && l.dados && l.dados.id === l.id; }).map(function (l) {
+      var p = {}, ficha = fichas[l.id];
+      ['id', 'nome', 'categoria', 'descricao', 'marca', 'fonte', 'post', 'fotos', 'novidade'].forEach(function (k) {
+        if (l.dados[k] !== undefined) p[k] = l.dados[k];
+      });
+      if (ficha && ficha.precos) p.precos = ficha.precos;
+      if (ficha && ficha.tamanhos) p.tamanhos = ficha.tamanhos;
+      return p;
+    }).filter(produtoValido);
+    return doPainel.length ? doPainel : doSite.filter(produtoValido);
   }
 
   function carregarProdutos() {
-    return fetch(BASE + 'data/produtos.json', { cache: 'no-cache', credentials: 'omit', redirect: 'error' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (lista) {
-        produtos = Array.isArray(lista) ? lista.filter(produtoValido) : [];
-        porId = Object.create(null);
-        produtos.forEach(function (p) { porId[p.id] = p; });
-        return produtos;
-      });
+    var site = lerJson(BASE + 'data/produtos.json', { cache: 'no-cache' });
+    return Promise.all([site, lerPainel()]).then(function (r) {
+      produtos = juntarCatalogos(r[0], r[1]);
+      porId = Object.create(null);
+      produtos.forEach(function (p) { porId[p.id] = p; });
+      return produtos;
+    });
   }
 
   function cartao(p) {

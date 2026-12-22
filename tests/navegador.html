@@ -7,6 +7,8 @@
     (cd "$R" && python3 -m http.server 8770 --bind 127.0.0.1) &
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --virtual-time-budget=60000 \
       --dump-dom http://127.0.0.1:8770/divine-essence/tests/navegador.html | grep -E "PASSOU|FALHOU|passaram"
+  Os testes não podem depender do que a loja muda no painel: sirva em "divine-essence" um js/config.js com
+  catalogoUrl vazio (o site usa então data/produtos.json). A ligação com o painel é testada com respostas simuladas.
   "divine-falha" é uma cópia sem data/ para simular o catálogo indisponível.
   Os testes "barra some" e "barra aparece" podem falhar com --virtual-time-budget ou com a aba em segundo
   plano, que atrasam os avisos de visibilidade. Se só eles falharem, confirme com a aba à frente num Chrome comum.
@@ -344,6 +346,40 @@ const tecla = (d, key, shift) => d.dispatchEvent(new d.defaultView.KeyboardEvent
     await espera(800);
     ok('404: seleção mostra o nome do look', d.querySelector('.item__nome') && d.querySelector('.item__nome').textContent === 'Look bege de duas peças');
     d.defaultView.localStorage.removeItem('divine_sacola');
+
+    // Ligação com o painel, com respostas simuladas.
+    const vitrine = async (pagina, responder) => {
+      const doc = await abrir(B + pagina), w = doc.defaultView, pedidos = [], original = w.fetch.bind(w);
+      w.fetch = (url, op) => {
+        if (!String(url).startsWith('https://painel.supabase.co/')) return original(url, op);
+        pedidos.push({ url: String(url), op });
+        return responder(op);
+      };
+      w.DIVINE_CONFIG = Object.create(w.DIVINE_CONFIG, { catalogoUrl: { value: 'https://painel.supabase.co' }, catalogoChave: { value: 'sb_publishable_teste' } });
+      const limpa = new w.DOMParser().parseFromString(await (await fetch(B + pagina.split('?')[0])).text(), 'text/html');
+      doc.body.replaceWith(doc.importNode(limpa.body, true));
+      await new Promise(r => { const s = doc.createElement('script'); s.src = 'js/app.js'; s.onload = r; doc.head.append(s); });
+      for (let i = 0; i < 70 && doc.querySelector('.carregando'); i++) await espera(100);
+      await espera(200);
+      return { doc, pedidos, nomes: () => [...doc.querySelectorAll('#colecao .cartao__nome')].map(n => n.textContent) };
+    };
+    const linhas = dados => () => Promise.resolve(new Response(JSON.stringify(dados), { status: 200 }));
+    const peca = (id, extra) => ({ id, dados: { id, nome: 'Peça ' + id, categoria: 'Conjuntos', fotos: ['Df7aPPluBQ9'], ...extra } });
+    const fotoNova = '0a1b2c3d-0000-4000-8000-000000000000.jpg';
+    let v = await vitrine('colecao.html', linhas([peca('nova', { fotos: [fotoNova], marca: 'Marca da loja', estoquePorVariacao: [{ tamanho: 'P', quantidade: 7 }], precos: [{ centavos: 100 }] }), peca('wh-lpeasy-marmore', { nome: 'Nome mudado no painel' })]));
+    ok('painel: só as peças publicadas aparecem, na ordem do painel', v.nomes().join('|') === 'Peça nova|Nome mudado no painel', v.nomes().length);
+    ok('painel: foto enviada pela loja vem do armazenamento', v.doc.querySelector('#colecao img').src === 'https://painel.supabase.co/storage/v1/object/public/divine-fotos/' + fotoNova);
+    ok('painel: preço e tamanhos confirmados continuam na peça', /557,00/.test(v.doc.querySelector('a[href$="id=wh-lpeasy-marmore"] .cartao__preco')?.textContent) && !!v.doc.querySelector('a[href$="id=wh-lpeasy-marmore"] .cartao__tamanhos'));
+    ok('painel: estoque e preço fora da lista confirmada não são exibidos', v.doc.querySelectorAll('#colecao .cartao__preco').length === 1 && v.doc.querySelectorAll('#colecao .cartao__tamanhos').length === 1);
+    ok('painel: pedido só de peças publicadas, sem cookies', v.pedidos.length === 1 && v.pedidos[0].url.includes('publicado=is.true') && v.pedidos[0].op.credentials === 'omit');
+    v = await vitrine('colecao.html', linhas([peca('boa', { nome: '<img src=x onerror=alert(1)>' }), peca('ruim', { fotos: ['../segredo'] }), peca('ruim2', { fonte: 'javascript:alert(1)' }), { id: 'outra', dados: peca('trocada').dados }]));
+    ok('painel: dados fora do formato são ignorados e texto não vira HTML', v.nomes().length === 1 && v.nomes()[0].startsWith('<img') && !v.doc.querySelector('#colecao img[src="x"]'), v.nomes().length);
+    v = await vitrine('produto.html?id=look-bege', linhas([peca('boa')]));
+    ok('painel: peça oculta não abre pelo link antigo', v.doc.body.textContent.includes('Não encontramos esta peça'));
+    v = await vitrine('colecao.html', () => Promise.resolve(new Response('{}', { status: 503 })));
+    ok('painel fora do ar: o site usa a lista própria', v.nomes().length === fonteCatalogo.length);
+    v = await vitrine('colecao.html', op => new Promise((_, nao) => op.signal.addEventListener('abort', () => nao(new Error('tempo')))));
+    ok('painel sem resposta: o site desiste e usa a lista própria', v.nomes().length === fonteCatalogo.length, v.nomes().length);
 
     ok('link de conta presente nas quatro páginas', htmls.every(html => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
